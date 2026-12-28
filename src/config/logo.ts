@@ -1,0 +1,40 @@
+// LOGO ET COULEURS DU SITE : le seul endroit à modifier.
+// Les couleurs sont celles du fichier SVG du logo, de la face vers le fond du relief.
+// Pour tester une autre version : copier ses fichiers dans public/logo/<nom>/,
+// ajouter une entrée ci-dessous, puis changer `logoActif`.
+
+export const logos = {
+  dore: {
+    fichier: '/logo/dore/klipklap-face-dore.svg',
+    largeur: 1370,
+    hauteur: 732,
+    couleurs: {
+      face: '#F5C800',
+      relief1: '#D09400',
+      relief2: '#A86F00',
+      relief3: '#784F00',
+      relief4: '#472F08',
+      relief5: '#1E1608',
+    },
+  },
+};
+
+export const logoActif = logos.dore;
+
+/** Relief en escalier de 1px : mêmes bandes et même angle (bas gauche) que le logo. */
+export function relief(epaisseurBande: number): string {
+  const ombres: string[] = [];
+  for (let bande = 1; bande <= 5; bande++) {
+    for (let px = 1; px <= epaisseurBande; px++) {
+      const d = (bande - 1) * epaisseurBande + px;
+      ombres.push(`${-d}px ${d}px 0 var(--relief${bande})`);
+    }
+  }
+  return ombres.join(',');
+}
+
+export const variablesCss =
+  ':root{' +
+  Object.entries(logoActif.couleurs).map(([nom, valeur]) => `--${nom}:${valeur}`).join(';') +
+  `;--extrusion-s:${relief(2)};--extrusion-m:${relief(4)};--extrusion-l:${relief(7)}` +
+  '}';
