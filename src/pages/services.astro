@@ -1,259 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { services } from '../data/services';
+import { cadre } from '../data/site';
+
+const tons = ['jaune', 'blanc', 'brun', 'jaune', 'blanc'];
 ---
 
 <BaseLayout
   title="Prestations vidéo en Auvergne — live, drone | KLIP KLAP"
   description="Services audiovisuels à Clermont-Ferrand et en Auvergne : captation live multicaméra, télépilote drone diplômé DGAC Puy-de-Dôme, clips musicaux, film corporate, réseaux sociaux."
 >
-  <div class="page-header">
-    <div class="container">
-      <p class="page-eyebrow">Savoir-faire</p>
-      <h1 class="page-title">Prestations</h1>
-    </div>
+  <div class="tete">
+    <h1><span class="ligne" data-ajuste>Prestations</span></h1>
+    <p>Savoir-faire</p>
   </div>
 
-  <div class="services-list">
-    <div class="container">
-      {services.map((s, i) => (
-        <article id={s.id} class="service-block">
-          <div class="service-video-col">
-            <div class="video-wrapper">
-              <div class="video-skeleton" aria-hidden="true"></div>
-              <iframe
-                src={s.vimeo_embed}
-                frameborder="0"
-                allow="autoplay; fullscreen"
-                title={s.titre}
-                loading="lazy"
-                tabindex="-1"
-                aria-hidden="true"
-              ></iframe>
-            </div>
-          </div>
-          <div class="service-text-col">
-            <h2 class="service-title">{s.titre}</h2>
-            <p class="service-desc">{s.description}</p>
-            <ul class="service-tags">
-              {s.tags.map((tag) => (
-                <li class="tag">{tag}</li>
-              ))}
-            </ul>
-            <a href="/contact" class="btn-primary">Demander un devis</a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </div>
+  {services.map((s, i) => (
+    <article id={s.id} class:list={['prestation', tons[i % tons.length], { inverse: i % 2 === 1 }]}>
+      <h2 class="titre">{s.titre}</h2>
+      <div class="rangee">
+        <div class="film bloc" data-film={s.vimeo_embed} style={cadre(s.vimeo_id)}>
+          <img src={`/images/posters/${s.vimeo_id}.webp`} alt="" loading={i ? 'lazy' : 'eager'} />
+        </div>
+        <div class="texte">
+          <p>{s.description}</p>
+          <ul>{s.tags.map((tag) => <li>{tag}</li>)}</ul>
+          <a href="/contact" class="bouton">Demander un devis</a>
+        </div>
+      </div>
+    </article>
+  ))}
 </BaseLayout>
 
 <style>
-  .page-header {
-    padding: 240px 0 120px;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 32px;
-  }
-
-  .page-eyebrow {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: var(--color-primary);
-    margin-bottom: 12px;
-  }
-
-  .page-title {
-    font-family: var(--font-display);
-    font-size: clamp(48px, 8vw, 80px);
-    color: #fff;
-    line-height: 1;
-    letter-spacing: 2px;
-  }
-
-  .services-list {
-    padding: 120px 0 200px;
-  }
-
-  .service-block {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
-    align-items: center;
-    padding: 64px 48px;
-    margin-bottom: 48px;
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(40px) saturate(200%);
-    -webkit-backdrop-filter: blur(40px) saturate(200%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    border-radius: var(--radius-card);
-    transition: transform 250ms cubic-bezier(0.25, 0, 0, 1), border-color 250ms ease;
-  }
-
-  .service-block:hover {
-    transform: translateY(-4px);
-    border-color: rgba(245, 200, 0, 0.2);
-  }
-
-  .service-block:nth-child(even) .service-video-col {
-    order: 2;
-  }
-
-  .service-block:nth-child(even) .service-text-col {
-    order: 1;
-  }
-
-  .video-wrapper {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: #1a1a1a;
-  }
-
-  .video-skeleton {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background: #1a1a1a;
-    overflow: hidden;
-    transition: opacity 300ms ease;
-  }
-
-  .video-skeleton::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -50%;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(
-      105deg,
-      transparent 0%,
-      rgba(245, 200, 0, 0.07) 30%,
-      rgba(245, 200, 0, 0.12) 50%,
-      rgba(245, 200, 0, 0.07) 70%,
-      transparent 100%
-    );
-    animation: shimmer 1.6s ease-in-out infinite;
-  }
-
-  .video-skeleton.loaded {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  @keyframes shimmer {
-    from { transform: translateX(0); }
-    to   { transform: translateX(400%); }
-  }
-
-  .video-wrapper iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .service-title {
-    font-family: var(--font-body);
-    font-size: clamp(24px, 3vw, 32px);
-    font-weight: 300;
-    color: #fff;
-    letter-spacing: -0.5px;
-    line-height: 1.2;
-    margin-bottom: 20px;
-  }
-
-  .service-desc {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    color: #999;
-    line-height: 1.8;
-    margin-bottom: 28px;
-  }
-
-  .service-tags {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 36px;
-  }
-
-  .tag {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: var(--color-text-subtle);
-    border: 1px solid var(--color-border);
-    padding: 4px 10px;
-    border-radius: 2px;
-  }
-
-  .btn-primary {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: #000;
-    background: var(--color-primary);
-    padding: 14px 32px;
-    border: none;
-    border-radius: 2px;
-    display: inline-block;
-    transition: background var(--transition-fast), transform 100ms ease-out;
-  }
-
-  .btn-primary:hover {
-    background: var(--color-primary-glow);
-  }
-
-  .btn-primary:active {
-    transform: scale(0.97);
-  }
-
-  @media (max-width: 900px) {
-    .service-block {
-      grid-template-columns: 1fr;
-      gap: 40px;
-    }
-
-    .service-block:nth-child(even) .service-video-col,
-    .service-block:nth-child(even) .service-text-col {
-      order: unset;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .container {
-      padding: 0 20px;
-    }
-
-    .page-header {
-      padding: 160px 0 80px;
-    }
+  .tete { padding-top: 14px; }
+  .tete .ligne { padding-bottom: .1em; }
+  .tete p { padding: 12px var(--marge) 0; font-size: 20px; font-weight: 600; }
+  .prestation { padding: clamp(56px, 7vw, 112px) var(--marge) clamp(72px, 9vw, 144px); }
+  .prestation .titre { font-size: clamp(42px, 8.2vw, 136px); padding-bottom: clamp(28px, 3.4vw, 56px); }
+  .rangee { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(36px, 4.5vw, 80px); align-items: end; padding-left: 20px; }
+  .film { aspect-ratio: 16 / 9; }
+  .inverse .rangee { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .inverse .film { order: 1; }
+  /* Le contenu vertical garde son vrai format */
+  #reseaux-sociaux .rangee { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; }
+  #reseaux-sociaux .film { aspect-ratio: 9 / 16; width: min(100%, 440px); justify-self: end; }
+  .texte p { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; max-width: 52ch; }
+  .texte ul { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 22px 0 30px; font-weight: 750; }
+  .texte .bouton { margin: 0 0 10px 10px; }
+  @media (max-width: 800px) {
+    .tete { padding-top: 36px; }
+    .rangee, .inverse .rangee, #reseaux-sociaux .rangee { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
+    .inverse .film { order: 0; }
+    #reseaux-sociaux .film { width: 74%; justify-self: start; }
+    .texte { margin-left: -10px; }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLDivElement>('.video-wrapper').forEach((wrapper) => {
-    const skeleton = wrapper.querySelector<HTMLDivElement>('.video-skeleton');
-    if (!skeleton) return;
-
-    setTimeout(() => {
-      skeleton.classList.add('loaded');
-      skeleton.addEventListener('transitionend', () => skeleton.remove(), { once: true });
-    }, 3000);
-  });
-</script>

@@ -2,8 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import CustomCursor from '../components/CustomCursor.astro';
-import BackgroundFX from '../components/BackgroundFX.astro';
+import { logoActif, variablesCss } from '../config/logo';
 // Mesure d'audience Vercel : sans cookie, donc sans bandeau de consentement
 import Analytics from '@vercel/analytics/astro';
 
@@ -91,6 +90,7 @@ const website = {
     <meta name="keywords" content="vidéaste Clermont-Ferrand, production audiovisuelle Auvergne, live multicam Clermont-Ferrand, télépilote drone DGAC Puy-de-Dôme, clips musicaux Clermont-Ferrand, régie multicaméra Auvergne, captation vidéo événementiel, film corporate Clermont-Ferrand, aftermovie Auvergne, KLIP KLAP" />
     <meta name="geo.region" content="FR-63" />
     <meta name="geo.placename" content="Châtel-Guyon, Puy-de-Dôme" />
+    <meta name="theme-color" content={logoActif.couleurs.relief5} />
     <link rel="canonical" href={canonical} />
 
     <!-- Open Graph -->
@@ -111,16 +111,8 @@ const website = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- GSAP + ScrollTrigger via CDN — defer garantit l'exécution avant DOMContentLoaded -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-    <!-- Helvetica Now Display — seules les graisses visibles dès l'ouverture (200, 300) sont préchargées ; 400 et 500 se chargent à la demande -->
-    <link rel="preload" href="/fonts/HelveticaNowDisplay-ExtLt.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/HelveticaNowDisplay-Light.woff2" as="font" type="font/woff2" crossorigin />
-
-    <!-- Road Rage — auto-hébergé, préchargé pour affichage immédiat -->
-    <link rel="preload" href="/fonts/Road_Rage.otf" as="font" type="font/otf" crossorigin />
+    <!-- Archivo, licence libre OFL, auto-hébergée -->
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Vimeo — preconnect pour réduire la latence d'initialisation -->
     <link rel="preconnect" href="https://player.vimeo.com" />
@@ -130,61 +122,8 @@ const website = {
 
     <title>{title}</title>
 
-    <style>
-      #page-curtain {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: #000000;
-        transform: scaleY(0);
-        transform-origin: top;
-        z-index: 9999;
-        pointer-events: none;
-      }
-
-      #kk-loader {
-        position: fixed;
-        inset: 0;
-        background: #000000;
-        z-index: 10001;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 28px;
-        pointer-events: none;
-        transform: translateY(0);
-        transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
-      }
-      #kk-loader.exit { transform: translateY(-100%); }
-
-      #kk-num {
-        font-family: 'Helvetica Now Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        font-size: clamp(80px, 16vw, 180px);
-        font-weight: 200;
-        color: #ffffff;
-        letter-spacing: -0.03em;
-        line-height: 1;
-        font-variant-numeric: tabular-nums;
-        font-feature-settings: "tnum";
-      }
-      #kk-bar-track {
-        width: 200px;
-        height: 1px;
-        background: rgba(245, 200, 0, 0.18);
-        position: relative;
-        overflow: hidden;
-      }
-      #kk-bar {
-        position: absolute;
-        left: 0; top: 0;
-        height: 100%;
-        width: 0;
-        background: #F5C800;
-      }
-    </style>
+    <!-- Couleurs du logo actif : voir src/config/logo.ts -->
+    <style is:inline set:html={variablesCss}></style>
 
     <!-- Schema.org — fiche entreprise lue par Google et les IA -->
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -251,154 +190,36 @@ const website = {
   </head>
   <body>
     <a href="#contenu" class="skip-link">Aller au contenu</a>
-    <div id="grain-overlay" aria-hidden="true"></div>
-    <div id="kk-loader" aria-hidden="true">
-      <span id="kk-num">000</span>
-      <div id="kk-bar-track"><div id="kk-bar"></div></div>
-    </div>
-
     <script is:inline>
-      /* Masquage synchrone : sessionStorage ou reduced-motion → pas de loader */
-      (function () {
-        try {
-          if (
-            sessionStorage.getItem('kk_loaded') ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ) {
-            var el = document.getElementById('kk-loader');
-            if (el) el.style.display = 'none';
-          }
-        } catch (_) {}
+      // Vidéos Vimeo muettes. L'image d'attente reste visible tant que la lecture n'a pas réellement
+      // commencé : ni écran noir, ni message d'erreur si Vimeo est bloqué ou indisponible.
+      window.kkFilm = (function () {
+        var origine = 'https://player.vimeo.com';
+        addEventListener('message', function (e) {
+          if (e.origin !== origine) return;
+          var d = e.data;
+          try { if (typeof d === 'string') d = JSON.parse(d); } catch (_) { return; }
+          if (!d) return;
+          var f = Array.from(document.querySelectorAll('.film iframe')).find(function (x) { return x.contentWindow === e.source; });
+          if (!f) return;
+          if (d.event === 'ready') {
+            ['timeupdate', 'playProgress'].forEach(function (v) {
+              e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: v }), origine);
+            });
+          } else if (d.event === 'timeupdate' || d.event === 'playProgress') f.classList.add('joue');
+        });
+        return function (cadre, src) {
+          var f = document.createElement('iframe');
+          f.src = src;
+          f.allow = 'autoplay; fullscreen';
+          f.tabIndex = -1;
+          f.title = 'Extrait vidéo';
+          f.setAttribute('aria-hidden', 'true');
+          cadre.appendChild(f);
+        };
       })();
     </script>
 
-    <script is:inline>
-      (function () {
-        /* ── 4. Tout dans un try/catch ─────────────────────────────────── */
-        try {
-          var loader  = document.getElementById('kk-loader');
-          var numEl   = document.getElementById('kk-num');
-          var barEl   = document.getElementById('kk-bar');
-          if (!loader || loader.style.display === 'none') return;
-
-          var displayed = 0;
-          var target    = 0;
-          var exiting   = false;
-
-          function pad(n) {
-            return String(Math.min(100, Math.max(0, Math.round(n)))).padStart(3, '0');
-          }
-
-          function updateDisplay() {
-            if (numEl) numEl.textContent = pad(displayed);
-            if (barEl) barEl.style.width = (displayed / 100 * 200) + 'px';
-          }
-
-          function setTarget(pct) {
-            var p = Math.min(100, Math.max(0, Math.round(pct)));
-            if (p > target) target = p;
-          }
-
-          function doExit() {
-            if (exiting) return;
-            exiting = true;
-            displayed = 100;
-            updateDisplay();
-            try { sessionStorage.setItem('kk_loaded', '1'); } catch (_) {}
-            setTimeout(function () {
-              if (!loader) return;
-              loader.classList.add('exit');
-              setTimeout(function () {
-                if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-              }, 700);
-            }, 160);
-          }
-
-          /* ── 1. FILET DE SÉCURITÉ — première ligne, jamais annulé ──── */
-          setTimeout(doExit, 2500);
-
-          /* ── Ticker irrégulier ──────────────────────────────────────── */
-          function tick() {
-            if (exiting) return;
-            if (displayed < target) {
-              var step = Math.random() < 0.15 ? 2 + Math.floor(Math.random() * 2) : 1;
-              displayed = Math.min(displayed + step, target);
-              updateDisplay();
-            }
-            if (displayed >= 100) { doExit(); return; }
-            var delay = 20 + Math.random() * 50;
-            if (Math.random() < 0.08) delay += 180 + Math.random() * 260;
-            setTimeout(tick, delay);
-          }
-          setTimeout(tick, 30);
-
-          /* ── 2. Suivi fiable : images non-lazy uniquement ───────────── */
-          /*    Iframes Vimeo/YouTube : ignorées                           */
-          document.addEventListener('DOMContentLoaded', function () {
-            setTarget(12); /* DOM parsé */
-
-            var imgs = Array.prototype.slice.call(
-              document.querySelectorAll('img')
-            ).filter(function (img) {
-              return img.getAttribute('loading') !== 'lazy';
-            });
-
-            /* ── 3. Aucune ressource fiable → sortie directe ──────────── */
-            if (imgs.length === 0) {
-              finishWithFonts();
-              return;
-            }
-
-            var total = imgs.length;
-            var done  = 0;
-
-            function onDone() {
-              done++;
-              setTarget(12 + Math.round((done / total) * 76)); /* 12 → 88 */
-              if (done >= total) finishWithFonts();
-            }
-
-            imgs.forEach(function (img) {
-              if (img.complete) { onDone(); }
-              else {
-                img.addEventListener('load',  onDone);
-                img.addEventListener('error', onDone);
-              }
-            });
-          });
-
-          function finishWithFonts() {
-            try {
-              if (document.fonts && document.fonts.ready) {
-                document.fonts.ready
-                  .then(function () { setTarget(100); })
-                  .catch(function () { setTarget(100); });
-              } else {
-                setTarget(100);
-              }
-            } catch (_) { setTarget(100); }
-          }
-
-          /* Bfcache : retirer le loader si toujours présent */
-          window.addEventListener('pageshow', function (e) {
-            if (e.persisted && loader && loader.parentNode) {
-              loader.parentNode.removeChild(loader);
-            }
-          });
-
-        } catch (e) {
-          /* ── 4. Erreur JS → sortie immédiate ───────────────────────── */
-          try {
-            var l = document.getElementById('kk-loader');
-            if (l && l.parentNode) l.parentNode.removeChild(l);
-          } catch (_) {}
-        }
-      })();
-    </script>
-
-    <div id="page-curtain"></div>
-    <BackgroundFX />
-    <CustomCursor />
     <Header />
     <main id="contenu" tabindex="-1">
       <slot />
@@ -406,95 +227,46 @@ const website = {
     <Footer />
 
     <script is:inline>
-      document.addEventListener('DOMContentLoaded', function () {
-        if (typeof gsap === 'undefined') return;
-        if (typeof ScrollTrigger !== 'undefined') gsap.registerPlugin(ScrollTrigger);
-
-        var curtain = document.getElementById('page-curtain');
-        var transitioning = true;
-        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        function hideCurtain() {
-          gsap.killTweensOf(curtain);
-          gsap.set(curtain, { scaleY: 0, transformOrigin: 'bottom' });
-          transitioning = false;
+      // Affiche : chaque ligne [data-ajuste] est réglée pour remplir exactement la largeur de son bloc.
+      (function () {
+        var lignes = Array.from(document.querySelectorAll('[data-ajuste]'));
+        if (!lignes.length) return;
+        function ajuster() {
+          // On repart toujours de la taille CSS : une mesure faite trop tôt (onglet caché, largeur nulle)
+          // ne peut donc jamais laisser un titre bloqué à zéro.
+          lignes.forEach(function (l) { l.style.fontSize = ''; });
+          var tailles = lignes.map(function (l) {
+            var dispo = l.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(l).paddingLeft);
+            var r = document.createRange();
+            r.selectNodeContents(l);
+            var occupe = r.getBoundingClientRect().width;
+            return dispo > 0 && occupe > 0 ? parseFloat(getComputedStyle(l).fontSize) * dispo / occupe : 0;
+          });
+          lignes.forEach(function (l, i) { if (tailles[i]) l.style.fontSize = tailles[i] * 0.998 + 'px'; });
         }
+        var largeur = 0;
+        function surTaille() {
+          var l = document.documentElement.clientWidth;
+          if (l !== largeur) { largeur = l; ajuster(); }
+        }
+        surTaille();
+        document.fonts.ready.then(ajuster);
+        addEventListener('resize', surTaille);
+        addEventListener('pageshow', ajuster);
+      })();
 
-        // Rideau d'entrée — remonte juste après le chargement de la nouvelle page
-        gsap.fromTo(curtain,
-          { scaleY: 1, transformOrigin: 'bottom' },
-          {
-            scaleY: 0,
-            duration: reduced ? 0 : 0.7,
-            ease: 'power3.inOut',
-            delay: reduced ? 0 : 0.1,
-            onComplete: function () { transitioning = false; }
-          }
-        );
-
-        // Retour bfcache (bouton précédent/suivant) — DOMContentLoaded ne se déclenche pas
-        window.addEventListener('pageshow', function (e) {
-          if (e.persisted) hideCurtain();
-        });
-
-        // Délai de sécurité — rideau retiré quoi qu'il arrive après 2s
-        setTimeout(hideCurtain, 2000);
-
-        document.addEventListener('click', function (e) {
-          if (transitioning) return;
-
-          var link = e.target.closest('a');
-          if (!link) return;
-          var href = link.getAttribute('href');
-          if (
-            !href ||
-            href.startsWith('#') ||
-            href.startsWith('http') ||
-            href.startsWith('mailto') ||
-            link.target === '_blank'
-          ) return;
-
-          e.preventDefault();
-          transitioning = true;
-          gsap.killTweensOf(curtain);
-
-          // Rideau de sortie — descend, puis navigation
-          gsap.fromTo(curtain,
-            { scaleY: 0, transformOrigin: 'top' },
-            {
-              scaleY: 1,
-              duration: reduced ? 0 : 0.6,
-              ease: 'power3.inOut',
-              onComplete: function () {
-                window.location.href = href;
-              }
-            }
-          );
-        });
-      });
-    </script>
-
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', function () {
-        if (typeof gsap === 'undefined') return;
-        document.querySelectorAll('.btn-primary, .btn-secondary').forEach(function (btn) {
-          var xTo = gsap.quickTo(btn, 'x', { duration: 0.6, ease: 'power3.out' });
-          var yTo = gsap.quickTo(btn, 'y', { duration: 0.6, ease: 'power3.out' });
-
-          btn.addEventListener('mousemove', function (e) {
-            var rect = btn.getBoundingClientRect();
-            var cx = rect.left + rect.width / 2;
-            var cy = rect.top + rect.height / 2;
-            xTo((e.clientX - cx) * 0.35);
-            yTo((e.clientY - cy) * 0.35);
+      // Une vidéo ne se charge qu'à l'approche de l'écran, jamais si « réduire les animations » est actif.
+      (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            io.unobserve(e.target);
+            window.kkFilm(e.target, e.target.dataset.film);
           });
-
-          btn.addEventListener('mouseleave', function () {
-            xTo(0);
-            yTo(0);
-          });
-        });
-      });
+        }, { rootMargin: '200px' });
+        document.querySelectorAll('[data-film]').forEach(function (el) { io.observe(el); });
+      })();
     </script>
   </body>
 </html>

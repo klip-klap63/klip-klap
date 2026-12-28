@@ -1,237 +1,108 @@
-@import "tailwindcss";
-
-/* Helvetica Now Display — auto-hébergé */
-@font-face {
-  font-family: 'Helvetica Now Display';
-  src: url('/fonts/HelveticaNowDisplay-ExtLt.woff2') format('woff2');
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
+/* KLIP KLAP : styles communs.
+   Les couleurs viennent toutes de src/config/logo.ts (variables --face et --relief1 à --relief5). */
 
 @font-face {
-  font-family: 'Helvetica Now Display';
-  src: url('/fonts/HelveticaNowDisplay-Light.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
+  font-family: 'Archivo';
+  src: url('/fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
-}
-
-@font-face {
-  font-family: 'Helvetica Now Display';
-  src: url('/fonts/HelveticaNowDisplay-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Helvetica Now Display';
-  src: url('/fonts/HelveticaNowDisplay-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Road Rage';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/Road_Rage.otf') format('opentype');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
-  --color-bg:           #000000;
-  --color-primary:      #F5C800;
-  --color-primary-glow: #FFD700;
-  --color-primary-dark: #C9A200;
-  --color-text:         #FFFFFF;
-  --color-text-muted:   #AAAAAA;
-  --color-text-subtle:  #666666;
-  --color-surface:      #0A0A0A;
-  --color-surface-2:    #1A1A1A;
-  --radius-card:        16px;
-  --color-border:       #2A2A2A;
-  --color-border-accent:#F5C800;
-  --font-display:       'Road Rage', Impact, sans-serif;
-  --font-body:          'Helvetica Now Display', 'Helvetica Now', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --glow-primary:       0 0 20px rgba(245, 200, 0, 0.3);
-  --overlay-hero:       rgba(0, 0, 0, 0.55);
-  --transition-fast:    150ms ease;
-  --transition-base:    250ms ease;
+  --marge: clamp(18px, 2.4vw, 40px);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (max-width: 768px) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--relief5) var(--face); }
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-weight: 300;
-  line-height: 1.7;
+  background: var(--face);
+  color: var(--relief5);
+  font: 450 17px/1.55 'Archivo', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
+::selection { background: var(--relief5); color: var(--face); }
 
-@media (pointer: fine) {
-  body,
-  *,
-  *::before,
-  *::after,
-  a,
-  button,
-  input,
-  select,
-  textarea,
-  [role="button"] {
-    cursor: none !important;
+img, iframe, svg { display: block; max-width: 100%; border: 0; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+h1, h2, h3 { font-size: inherit; font-weight: inherit; text-wrap: balance; }
+p { text-wrap: pretty; }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+:focus-visible { outline: 3px solid var(--relief5); outline-offset: 4px; }
+main:focus { outline: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: absolute; left: 12px; top: -80px; z-index: 100; padding: 12px 20px; background: var(--relief5); color: var(--face); font-weight: 700; }
+.skip-link:focus { top: 12px; }
+
+/* ── Tons de fond ── */
+.jaune { --bouton: #fff; background: var(--face); color: var(--relief5); }
+.blanc { --bouton: var(--face); background: #fff; color: var(--relief5); }
+.brun { --bouton: var(--face); background: var(--relief5); color: #fff; }
+.brun :focus-visible { outline-color: #fff; }
+
+/* ── Affiche : lignes réglées sur la largeur (script dans BaseLayout) ── */
+.ligne { display: block; white-space: nowrap; padding-inline: var(--marge); font-size: 14vw; font-weight: 850; font-stretch: 88%; letter-spacing: -.04em; line-height: .8; }
+.titre { font-size: clamp(44px, 7vw, 112px); font-weight: 850; font-stretch: 88%; letter-spacing: -.04em; word-spacing: .06em; line-height: .92; }
+.pied { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 40px; padding: 24px var(--marge) 40px; }
+.pied > .bouton { margin-left: 10px; }
+.pied p { font-size: 19px; font-weight: 600; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; gap: 20px 26px; padding-left: 10px; }
+
+/* ── Relief : même angle et mêmes bandes que le logo ── */
+.bloc { box-shadow: var(--extrusion-m); }
+.bouton {
+  display: inline-block; padding: 14px 24px; font-weight: 750; line-height: 1.3; text-align: center;
+  background: var(--bouton, var(--face)); color: var(--relief5);
+  box-shadow: var(--extrusion-s);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+.bouton:active, .bouton[aria-pressed='true'] {
+  transform: translate(-8px, 8px);
+  box-shadow: -1px 1px 0 var(--relief4), -2px 2px 0 var(--relief5);
+}
+.bouton:disabled { cursor: default; transform: translate(-8px, 8px); box-shadow: -1px 1px 0 var(--relief4), -2px 2px 0 var(--relief5); }
+
+/* ── Vidéo Vimeo muette : image d'attente dessous, cadre toujours rempli ── */
+.film { display: block; position: relative; overflow: hidden; background: var(--relief5); container-type: size; }
+.film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film iframe {
+  position: absolute; top: 50%; left: 50%; max-width: none; pointer-events: none;
+  width: max(100cqw, calc(100cqh * var(--image)));
+  height: calc(max(100cqw, calc(100cqh * var(--image))) / var(--lecteur));
+  transform: translate(-50%, -50%) scale(1.01);
+  opacity: 0; transition: opacity 300ms ease;
+}
+.film iframe.joue { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .bouton:hover:not(:active, [aria-pressed='true'], :disabled) {
+    transform: translate(-4px, 4px);
+    box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief2), -3px 3px 0 var(--relief3), -4px 4px 0 var(--relief4), -5px 5px 0 var(--relief5), -6px 6px 0 var(--relief5);
   }
+  .souleve { transition: transform 200ms var(--ease-out); }
+  .souleve:hover { transform: translate(6px, -6px); }
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@media (max-width: 800px) {
+  .bloc { box-shadow: var(--extrusion-s); }
 }
 
-/* ─── Film grain overlay ──────────────────────────────────────────────────── */
-#grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  opacity: 0.12;
-  mix-blend-mode: screen;
-}
-
-#grain-overlay::before {
-  content: '';
-  position: absolute;
-  inset: -60%;
-  width: 220%;
-  height: 220%;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 200px 200px;
-  animation: grain 1.25s steps(10, end) infinite;
-}
-
-@keyframes grain {
-  0%   { transform: translate(0%,    0%);   }
-  10%  { transform: translate(-5%,  -10%);  }
-  20%  { transform: translate(8%,    4%);   }
-  30%  { transform: translate(-12%,  8%);   }
-  40%  { transform: translate(4%,   -8%);   }
-  50%  { transform: translate(-8%,   2%);   }
-  60%  { transform: translate(2%,   -12%);  }
-  70%  { transform: translate(12%,   6%);   }
-  80%  { transform: translate(-4%,   10%);  }
-  90%  { transform: translate(6%,   -4%);   }
-}
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  #grain-overlay::before {
-    animation: none;
-    transform: none;
-  }
-}
-
-@media (pointer: coarse) {
-  #grain-overlay {
-    opacity: 0.06;
-  }
-  #grain-overlay::before {
-    animation: grain 1.67s steps(8, end) infinite;
-  }
-}
-
-/* ─── Liquid glass — classe réutilisable ─────────────────────────────────── */
-/* Pas de border-radius : chaque contexte fixe le sien (4px petits éléments, */
-/* 16-24px cartes et grands cadres).                                          */
-.glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-/* ─── Mobile : ajustements visuels sans bloquer GSAP ────────────────────── */
-@media (max-width: 768px) {
-  #services-preview .service-item {
-    justify-content: center;
-  }
-
-  #services-preview .service-name {
-    font-size: clamp(44px, 14vw, 80px);
-    text-align: center;
-  }
-}
-
-/* ═══ Accessibilité clavier ═══ */
-/* Lien d'évitement : invisible, apparaît au premier Tab pour sauter directement au contenu */
-.skip-link {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10002;
-  padding: 12px 20px;
-  background: #F5C800;
-  color: #000000;
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 400;
-  border-radius: 4px;
-  transform: translateY(-200%);
-}
-.skip-link:focus {
-  transform: translateY(0);
-}
-
-/* Contour doré visible uniquement à la navigation clavier (jamais au clic souris) */
-a:focus-visible,
-button:focus-visible,
-[role="button"]:focus-visible,
-summary:focus-visible {
-  outline: 2px solid #F5C800;
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-main:focus {
-  outline: none;
-}
-
-/* Texte lu par Google et les lecteurs d'écran, invisible à l'écran */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  html { scroll-behavior: auto; }
+  .film iframe { display: none; }
+  .souleve:hover { transform: none; }
+  @view-transition { navigation: none; }
 }

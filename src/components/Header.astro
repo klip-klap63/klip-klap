@@ -1,303 +1,62 @@
 ---
-const navLinks = [
-  { href: '/', label: 'accueil' },
-  { href: '/services', label: 'prestations' },
-  { href: '/projets', label: 'projets' },
-  { href: '/contact', label: 'contact' },
-];
+import { logoActif } from '../config/logo';
+import { navigation } from '../data/site';
 
 const pathname = Astro.url.pathname;
-
-function isActive(href: string): boolean {
-  if (href === '/') return pathname === '/';
-  return pathname.startsWith(href);
+function courant(href: string): 'page' | undefined {
+  const actif = href === '/' ? pathname === '/' : pathname.startsWith(href);
+  return actif ? 'page' : undefined;
 }
 ---
 
-<header id="site-header">
-  <div class="header-inner">
-    <a href="/" class="logo" aria-label="KLIP KLAP — Accueil">
-      KLIP KLAP
-    </a>
-
-    <nav aria-label="Navigation principale">
-      <ul>
-        {navLinks.map(({ href, label }) => (
-          <li>
-            <a
-              href={href}
-              class:list={['nav-link', { active: isActive(href) }]}
-              aria-current={isActive(href) ? 'page' : undefined}
-            >
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-nav">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-  </div>
+<header>
+  <a class="marque" href="/" aria-label="KLIP KLAP, accueil">
+    <img src={logoActif.fichier} width={logoActif.largeur} height={logoActif.hauteur} alt="" />
+  </a>
+  <nav aria-label="Navigation principale">
+    <ul>{navigation.map((n) => <li><a href={n.href} aria-current={courant(n.href)}>{n.label}</a></li>)}</ul>
+  </nav>
+  <button class="ouvrir" type="button" aria-haspopup="dialog" onclick="document.getElementById('menu').showModal()">Menu</button>
 </header>
 
-<!-- Enfant direct de <body> via le layout — hors du contexte d'empilement du header -->
-<div id="mobile-nav" aria-hidden="true">
-  {navLinks.map(({ href, label }) => (
-    <a
-      href={href}
-      class:list={[{ active: isActive(href) }]}
-      aria-current={isActive(href) ? 'page' : undefined}
-    >
-      {label}
-    </a>
-  ))}
-</div>
+<dialog id="menu" aria-label="Menu">
+  <button type="button" onclick="this.closest('dialog').close()">Fermer</button>
+  <ul>{navigation.map((n) => <li><a href={n.href} aria-current={courant(n.href)}>{n.label}</a></li>)}</ul>
+</dialog>
 
 <style>
-  /* ═══ HEADER ═══ */
-  #site-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 10000;
-    background: transparent;
-    border-bottom: 1px solid transparent;
-    transition: background var(--transition-base), border-color var(--transition-base), backdrop-filter var(--transition-base);
+  /* Le logo pend du haut de page sur un aplat du brun le plus profond de son relief */
+  header { display: flex; justify-content: space-between; align-items: flex-start; padding-right: var(--marge); }
+  .marque { background: var(--relief5); padding: 14px 20px 14px var(--marge); }
+  .marque:focus-visible { outline-offset: -4px; outline-color: #fff; }
+  .marque img { width: 128px; height: auto; }
+  nav ul { display: flex; gap: 32px; padding-top: 18px; }
+  nav a { display: block; padding: 10px 0; font-weight: 700; }
+  nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--relief5); }
+  .ouvrir { display: none; font-weight: 800; font-size: 18px; padding: 18px 0; min-width: 64px; text-align: right; }
+
+  dialog {
+    width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0;
+    padding: 0 var(--marge) var(--marge); background: var(--relief5); color: var(--face);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
   }
+  dialog[open] { display: flex; flex-direction: column; justify-content: space-between; }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(-16px); } }
+  dialog :focus-visible { outline-color: #fff; }
+  dialog > button { align-self: flex-end; padding: 18px 0; min-width: 64px; font-weight: 800; font-size: 18px; text-align: right; }
+  dialog li a { display: block; font-weight: 850; font-stretch: 88%; font-size: min(15.5vw, 15dvh); letter-spacing: -.04em; line-height: 1.12; }
+  dialog a[aria-current] { color: #fff; }
 
-  #site-header.scrolled {
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover { box-shadow: inset 0 -3px 0 var(--relief5); }
   }
-
-  .header-inner {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 32px;
-    height: 72px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  @media (max-width: 800px) {
+    nav { display: none; }
+    .ouvrir { display: block; }
   }
-
-  .logo {
-    font-family: var(--font-display);
-    font-size: 32px;
-    color: var(--color-primary);
-    letter-spacing: 2px;
-    line-height: 1;
-    flex-shrink: 0;
-    transition: color var(--transition-fast);
-  }
-
-  .logo:hover {
-    color: var(--color-primary-glow);
-  }
-
-  nav ul {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-    list-style: none;
-  }
-
-  .nav-link {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: var(--color-text-subtle);
-    transition: color var(--transition-fast);
-    position: relative;
-  }
-
-  .nav-link::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--color-primary);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--transition-base);
-  }
-
-  .nav-link:hover,
-  .nav-link.active {
-    color: var(--color-text);
-  }
-
-  .nav-link.active::after,
-  .nav-link:hover::after {
-    transform: scaleX(1);
-  }
-
-  .nav-link.active {
-    color: var(--color-primary);
-  }
-
-  /* ═══ BURGER ═══ */
-  .burger {
-    display: none;
-    flex-direction: column;
-    gap: 5px;
-    background: none;
-    border: none;
-    cursor: none;
-    padding: 4px;
-    z-index: 10001;
-    position: relative;
-    transition: transform 100ms ease-out;
-  }
-
-  .burger:active {
-    transform: scale(0.90);
-  }
-
-  .burger span {
-    display: block;
-    width: 24px;
-    height: 1px;
-    background: var(--color-text);
-    transition: transform 300ms cubic-bezier(0.65, 0, 0.35, 1), opacity 200ms ease;
-  }
-
-  /* ═══ MENU MOBILE — toujours display:flex, caché hors-écran par transform ═══ */
-  #mobile-nav {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: rgba(0, 0, 0, 0.94);
-    backdrop-filter: blur(32px) saturate(180%);
-    -webkit-backdrop-filter: blur(32px) saturate(180%);
-    transform: translateX(100%);
-    transition: transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 32px;
-  }
-
-  #mobile-nav.open {
-    transform: translateX(0);
-  }
-
-  #mobile-nav a {
-    font-family: var(--font-body);
-    font-size: 32px;
-    font-weight: 300;
-    color: var(--color-text-subtle);
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 300ms ease, transform 300ms ease, color var(--transition-fast);
-    text-decoration: none;
-  }
-
-  #mobile-nav a.active {
-    color: var(--color-primary);
-  }
-
-  #mobile-nav.open a {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  #mobile-nav.open a:nth-child(1) { transition-delay: 200ms; }
-  #mobile-nav.open a:nth-child(2) { transition-delay: 260ms; }
-  #mobile-nav.open a:nth-child(3) { transition-delay: 320ms; }
-  #mobile-nav.open a:nth-child(4) { transition-delay: 380ms; }
-
-  /* ═══ RESPONSIVE ═══ */
-  @media (max-width: 768px) {
-    .header-inner {
-      padding: 0 20px;
-      height: 60px;
-    }
-
-    .logo {
-      font-size: 26px;
-    }
-
-    nav {
-      display: none;
-    }
-
-    .burger {
-      display: flex;
-    }
-  }
-
+  @media (min-width: 801px) { dialog[open] { display: none; } }
   @media (prefers-reduced-motion: reduce) {
-    #mobile-nav,
-    #mobile-nav a,
-    .burger span {
-      transition: none !important;
-    }
+    dialog { transition: opacity 200ms ease; }
+    @starting-style { dialog[open] { transform: none; } }
   }
 </style>
-
-<script>
-  const burger = document.querySelector('.burger') as HTMLButtonElement;
-  const mobileNav = document.getElementById('mobile-nav');
-
-  function openNav() {
-    mobileNav?.classList.add('open');
-    burger.setAttribute('aria-expanded', 'true');
-    burger.setAttribute('aria-label', 'Fermer le menu');
-    mobileNav?.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    const spans = burger.querySelectorAll('span');
-    (spans[0] as HTMLElement).style.transform = 'translateY(6px) rotate(45deg)';
-    (spans[1] as HTMLElement).style.opacity = '0';
-    (spans[2] as HTMLElement).style.transform = 'translateY(-6px) rotate(-45deg)';
-  }
-
-  function closeNav() {
-    mobileNav?.classList.remove('open');
-    burger?.setAttribute('aria-expanded', 'false');
-    burger?.setAttribute('aria-label', 'Ouvrir le menu');
-    mobileNav?.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    const spans = burger?.querySelectorAll('span');
-    if (spans) {
-      (spans[0] as HTMLElement).style.transform = '';
-      (spans[1] as HTMLElement).style.opacity = '';
-      (spans[2] as HTMLElement).style.transform = '';
-    }
-  }
-
-  burger?.addEventListener('click', () => {
-    const isOpen = mobileNav?.classList.contains('open');
-    if (isOpen) closeNav(); else openNav();
-  });
-
-  // Fermeture par clic sur le fond du panneau (pas sur un lien)
-  mobileNav?.addEventListener('click', (e) => {
-    if (e.target === mobileNav) closeNav();
-  });
-
-  // Fermeture par Échap
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mobileNav?.classList.contains('open')) closeNav();
-  });
-
-  mobileNav?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', closeNav);
-  });
-
-  const header = document.getElementById('site-header');
-  window.addEventListener('scroll', () => {
-    header?.classList.toggle('scrolled', window.scrollY > 20);
-  }, { passive: true });
-</script>

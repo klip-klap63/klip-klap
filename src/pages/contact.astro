@@ -15,29 +15,20 @@ const prestations = [
   title="Contact et devis vidéo en Auvergne | KLIP KLAP"
   description="Contactez-moi pour votre projet vidéo à Clermont-Ferrand et en Auvergne : live multicam, drone DGAC, clips, corporate. Je vous réponds rapidement."
 >
-  <div class="contact-page">
-    <div class="container">
-      <div class="contact-grid">
-        <div class="contact-left">
-          <p class="page-eyebrow">Contact</p>
-          <h1 class="page-title">Parlons de<br />votre projet</h1>
-          <p class="contact-intro">
-            Décrivez votre projet et je reviendrai vers vous rapidement pour
-            discuter des détails et établir un devis.
-          </p>
-          <div class="contact-info">
-            <div class="info-item">
-              <span class="info-label">Adresse</span>
-              <span class="info-value">39 rue Jean Groslier<br />Châtel-Guyon</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="contact-right">
+  <div class="contact jaune">
+    <div class="invitation">
+      <h1><span class="ligne" data-ajuste>Parlons de</span> <span class="ligne" data-ajuste>votre projet</span></h1>
+      <p class="intro">
+        Décrivez votre projet et je reviendrai vers vous rapidement pour
+        discuter des détails et établir un devis.
+      </p>
+      <p class="intitule">Adresse</p>
+      <p>39 rue Jean Groslier<br />Châtel-Guyon</p>
+    </div>
           <form
             action="https://formspree.io/f/xykoepad"
             method="POST"
-            class="contact-form"
+            class="contact-form bloc blanc"
           >
 
             <div class="field-row">
@@ -71,7 +62,7 @@ const prestations = [
               <textarea id="message" name="message" rows="6" required placeholder="Décrivez votre projet, vos dates, votre budget..."></textarea>
             </div>
 
-            <button type="submit" class="btn-submit">Envoyer le message</button>
+            <button type="submit" class="bouton">Envoyer le message</button>
 
             <p class="form-rgpd">
               Vos informations servent uniquement à répondre à votre demande et à établir un devis.
@@ -86,244 +77,63 @@ const prestations = [
               Une erreur est survenue. Veuillez réessayer.
             </div>
           </form>
-        </div>
-      </div>
-    </div>
   </div>
+
+  <script is:inline>
+    // Envoi sans quitter la page. Sans JavaScript, le formulaire part normalement vers Formspree.
+    (function () {
+      var form = document.querySelector('.contact-form');
+      var bouton = form.querySelector('button[type="submit"]');
+      var succes = document.getElementById('form-success');
+      var erreur = document.getElementById('form-error');
+      var texte = bouton.textContent;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        succes.hidden = erreur.hidden = true;
+        bouton.disabled = true;
+        bouton.textContent = 'Envoi en cours';
+        fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+          .then(function (r) {
+            if (!r.ok) throw new Error(String(r.status));
+            form.reset();
+            succes.hidden = false;
+          })
+          .catch(function () { erreur.hidden = false; })
+          .finally(function () { bouton.disabled = false; bouton.textContent = texte; });
+      });
+    })();
+  </script>
 </BaseLayout>
 
 <style>
-  .contact-page {
-    padding: 200px 0 200px;
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 88px); align-items: start; padding: clamp(28px, 3vw, 48px) var(--marge) clamp(80px, 9vw, 140px); }
+  .invitation { position: sticky; top: 32px; }
+  h1 .ligne { padding: 0 0 .14em; line-height: .86; }
+  .intro { font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.35; margin: 20px 0 36px; max-width: 34ch; }
+  .intitule { font-weight: 750; }
+
+  .contact-form { display: grid; gap: 22px; padding: clamp(22px, 3vw, 48px); margin-left: 20px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .field { display: grid; gap: 6px; }
+  label { font-weight: 750; }
+  .required { color: var(--relief3); }
+  input, select, textarea { width: 100%; min-height: 52px; padding: 12px 14px; background: #fff; border: 2px solid var(--relief5); border-radius: 0; caret-color: var(--relief2); }
+  select { appearance: none; padding-right: 44px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m4 8 8 8 8-8' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
+  textarea { min-height: 168px; resize: vertical; }
+  ::placeholder { color: var(--relief3); opacity: 1; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--relief1); outline-offset: 0; }
+  .bouton { justify-self: start; margin: 6px 0 10px 10px; }
+  .form-rgpd { font-size: 15px; line-height: 1.5; }
+  .form-rgpd a { text-decoration: underline; text-underline-offset: 3px; }
+  .form-success, .form-error { padding: 16px 18px; font-weight: 700; }
+  .form-success { background: var(--face); }
+  .form-error { background: var(--relief5); color: #fff; }
+  .form-success[hidden], .form-error[hidden] { display: none; }
+
+  @media (max-width: 800px) {
+    .contact { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
+    .invitation { position: static; }
+    .contact-form { margin-left: 10px; }
   }
-
-  .container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 32px;
-  }
-
-  .contact-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 100px;
-    align-items: start;
-  }
-
-  .page-eyebrow {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: var(--color-primary);
-    margin-bottom: 16px;
-  }
-
-  .page-title {
-    font-family: var(--font-display);
-    font-size: clamp(42px, 6vw, 64px);
-    color: #fff;
-    line-height: 1;
-    letter-spacing: 2px;
-    margin-bottom: 28px;
-  }
-
-  .contact-intro {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    color: #999;
-    line-height: 1.8;
-    margin-bottom: 48px;
-  }
-
-  .contact-info {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    border-top: 1px solid var(--color-border);
-    padding-top: 32px;
-  }
-
-  .info-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .info-label {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: var(--color-primary);
-  }
-
-  .info-value {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    color: var(--color-text-muted);
-    line-height: 1.6;
-  }
-
-  /* FORM */
-  .contact-form {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .hidden {
-    display: none;
-  }
-
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  label {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: var(--color-text-subtle);
-  }
-
-  .required {
-    color: var(--color-primary);
-  }
-
-  input,
-  select,
-  textarea {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    color: #fff;
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-    padding: 12px 16px;
-    outline: none;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    appearance: none;
-    -webkit-appearance: none;
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--color-text-subtle);
-  }
-
-  input:focus,
-  select:focus,
-  textarea:focus {
-    border-color: var(--color-primary);
-    box-shadow: inset 0 1px 0 rgba(245, 200, 0, 0.15);
-  }
-
-  select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 40px;
-    cursor: none;
-  }
-
-  textarea {
-    resize: vertical;
-    min-height: 140px;
-  }
-
-  .btn-submit {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    letter-spacing: 0;
-    color: #000;
-    background: var(--color-primary);
-    border: none;
-    border-radius: 2px;
-    padding: 16px 40px;
-    align-self: flex-start;
-    cursor: none;
-    transition: background var(--transition-fast);
-  }
-
-  .btn-submit:hover {
-    background: var(--color-primary-glow);
-  }
-
-  .form-success {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    color: var(--color-primary);
-    border: 1px solid var(--color-primary);
-    padding: 12px 16px;
-    border-radius: 2px;
-  }
-
-  .form-error {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    color: #ff4444;
-    border: 1px solid #ff4444;
-    padding: 12px 16px;
-    border-radius: 2px;
-  }
-
-  .form-rgpd {
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 300;
-    line-height: 1.6;
-    color: var(--color-text-subtle);
-  }
-
-  .form-rgpd a {
-    color: var(--color-primary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  @media (max-width: 900px) {
-    .contact-grid {
-      grid-template-columns: 1fr;
-      gap: 56px;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .container {
-      padding: 0 20px;
-    }
-
-    .contact-page {
-      padding: 110px 0 80px;
-    }
-
-    .field-row {
-      grid-template-columns: 1fr;
-    }
-
-    .btn-submit {
-      width: 100%;
-      text-align: center;
-    }
-  }
+  @media (max-width: 520px) { .field-row { grid-template-columns: minmax(0, 1fr); } }
 </style>
-
