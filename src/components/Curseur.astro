@@ -1,0 +1,99 @@
+---
+// Curseur sur ordinateur : un point jaune et sa traînée, avec la tranche sombre du logo pour rester
+// visible sur le papier comme sur le noir. Au doigt ou avec « réduire les animations » : curseur normal.
+---
+
+<canvas id="trainee" aria-hidden="true"></canvas>
+<div id="curseur" aria-hidden="true"><i></i></div>
+
+<script>
+  const point = document.getElementById('curseur')!, toile = document.getElementById('trainee') as HTMLCanvasElement;
+  if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    const html = document.documentElement, c = toile.getContext('2d')!;
+    const style = getComputedStyle(html), jaune = style.getPropertyValue('--face'), sombre = style.getPropertyValue('--relief5');
+    const DUREE = 380, LARGEUR = 11; // longueur de la traînée (ms) et épaisseur au départ (px)
+    let traces: { x: number; y: number; t: number }[] = [], tourne = false, x = 0, y = 0;
+
+    const taille = () => {
+      const d = Math.min(2, devicePixelRatio);
+      toile.width = innerWidth * d; toile.height = innerHeight * d;
+      c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = 'round';
+    };
+    taille();
+    addEventListener('resize', taille);
+
+    const ruban = (maintenant: number, couleur: string, plus: number, dx: number, dy: number) => {
+      c.strokeStyle = couleur;
+      for (let i = 1; i < traces.length; i++) {
+        const a = traces[i - 1], b = traces[i], p = traces[i - 2] ?? a;
+        const vie = 1 - (maintenant - b.t) / DUREE;
+        if (vie <= 0) continue;
+        c.lineWidth = LARGEUR * vie + plus * Math.min(1, vie * 3);
+        c.beginPath();
+        c.moveTo((p.x + a.x) / 2 + dx, (p.y + a.y) / 2 + dy);
+        c.quadraticCurveTo(a.x + dx, a.y + dy, (a.x + b.x) / 2 + dx, (a.y + b.y) / 2 + dy);
+        if (i === traces.length - 1) c.lineTo(b.x + dx, b.y + dy);
+        c.stroke();
+      }
+    };
+    const image = () => {
+      const n = performance.now();
+      traces = traces.filter((p) => n - p.t < DUREE);
+      c.clearRect(0, 0, innerWidth, innerHeight);
+      ruban(n, sombre, 2, -2, 2);
+      ruban(n, jaune, 0, 0, 0);
+      tourne = traces.length > 1;
+      if (tourne) requestAnimationFrame(image);
+    };
+
+    const placer = () => { point.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
+    const cacher = () => { html.classList.remove('curseur'); traces = []; };
+    const survol = (cible: Element | null) => {
+      // Champs de texte et lecteurs vidéo : on laisse leur curseur habituel
+      if (cible?.closest('iframe, input, textarea, select, dialog')) { cacher(); return false; }
+      html.classList.add('curseur');
+      point.classList.toggle('actif', !!cible?.closest('a, button, summary, label, #intro'));
+      return true;
+    };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      x = e.clientX; y = e.clientY;
+      if (!survol(e.target as Element)) return;
+      placer();
+      const n = performance.now(), der = traces[traces.length - 1];
+      if (der && Math.hypot(x - der.x, y - der.y) < 2) return;
+      traces.push({ x, y, t: n });
+      if (!tourne) { tourne = true; requestAnimationFrame(image); }
+    }, { passive: true });
+    document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') survol(e.target as Element); });
+    html.addEventListener('pointerleave', cacher);
+    addEventListener('pointerdown', () => point.classList.add('appui'));
+    addEventListener('pointerup', () => point.classList.remove('appui'));
+    addEventListener('pointercancel', () => point.classList.remove('appui'));
+
+    // D'une page à l'autre, le point reprend là où il était
+    addEventListener('pagehide', () => {
+      try { if (html.classList.contains('curseur')) sessionStorage.setItem('kk_curseur', `${x},${y},${Date.now()}`); } catch {}
+    });
+    try {
+      const [a, b, t] = (sessionStorage.getItem('kk_curseur') ?? '').split(',').map(Number);
+      if (Date.now() - t < 6000) { x = a; y = b; placer(); survol(document.elementFromPoint(x, y)); }
+    } catch {}
+  }
+</script>
+
+<style is:global>
+  #trainee, #curseur { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; opacity: 0; }
+  #trainee { width: 100%; height: 100%; }
+  .curseur #trainee, .curseur #curseur { opacity: 1; }
+  html.curseur, html.curseur * { cursor: none !important; }
+  #curseur i {
+    position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--face); box-shadow: -1px 1px 0 var(--relief2), -2px 2px 0 var(--relief4), -3px 3px 0 var(--relief5);
+    transition: transform 220ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
+  }
+  /* Sur un élément cliquable : il devient un anneau transparent, qui laisse lire le mot pointé */
+  #curseur.actif i { transform: scale(2.2); background: transparent; box-shadow: inset 0 0 0 .7px var(--relief5), inset 0 0 0 3px var(--face), inset 0 0 0 3.7px var(--relief5); }
+  #curseur.appui i { transform: scale(.75); }
+  #curseur.actif.appui i { transform: scale(1.7); }
+</style>

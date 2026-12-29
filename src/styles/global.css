@@ -10,7 +10,7 @@
 }
 
 :root {
-  --papier: #fafaf8;
+  --papier: #f8f1e0;
   --filet: rgb(30 22 8 / .16);
   --marge: clamp(18px, 2.4vw, 40px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -153,4 +153,15 @@ main:focus { outline: none; }
   body::after { animation: none; }
   .film iframe { display: none; }
   @view-transition { navigation: none; }
+}
+
+/* Passage d'une page à l'autre en fondu ; sur ordinateur l'en-tête reste en place et la barre jaune glisse */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 340ms; animation-timing-function: ease; }
+  @media (min-width: 801px) {
+    #entete { view-transition-name: entete; }
+    #barre { view-transition-name: barre; }
+    ::view-transition-group(barre) { animation-duration: 420ms; animation-timing-function: var(--ease-out); }
+  }
 }

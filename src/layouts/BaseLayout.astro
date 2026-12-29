@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { logoActif, variablesCss } from '../config/logo';
 import Intro from '../components/Intro.astro';
+import Curseur from '../components/Curseur.astro';
 // Mesure d'audience Vercel : sans cookie, donc sans bandeau de consentement
 import Analytics from '@vercel/analytics/astro';
 
@@ -22,7 +23,7 @@ const {
 
 // Petit K affiché sur une vidéo pendant qu'elle charge : ses couches vont du fond vers la face
 let couche = 3;
-const petitK = readFileSync('public/logo/dore-bloc/k.svg', 'utf8')
+const petitK = readFileSync('public/logo/dore-egal/k.svg', 'utf8')
   .replace(/ role="img"><title>.*?<\/title>/, '>')
   .replace(/<path /g, () => `<path style="--rang:${couche--}" `);
 
@@ -90,10 +91,11 @@ const website = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/icon-512.png" sizes="512x512" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- ?v= : à augmenter à chaque changement d'icône, sinon les navigateurs gardent l'ancienne -->
+    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon-32.png?v=2" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/icon-512.png?v=2" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <meta name="description" content={description} />
     <meta name="keywords" content="vidéaste Clermont-Ferrand, production audiovisuelle Auvergne, live multicam Clermont-Ferrand, télépilote drone DGAC Puy-de-Dôme, clips musicaux Clermont-Ferrand, régie multicaméra Auvergne, captation vidéo événementiel, film corporate Clermont-Ferrand, aftermovie Auvergne, KLIP KLAP" />
     <meta name="geo.region" content="FR-63" />
@@ -247,6 +249,7 @@ const website = {
       <slot />
     </main>
     <Footer />
+    <Curseur />
 
     <script is:inline>
       // Une vidéo ne se charge qu'à l'approche de l'écran, jamais si « réduire les animations » est actif.
