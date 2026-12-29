@@ -38,7 +38,7 @@ export const services = [
     numero: "04",
     titre: "Film corporate",
     description:
-      "Présenter une entreprise, fêter un anniversaire, donner la parole à une équipe ou à des clients. On commence par discuter : à qui s'adresse le film, et où sera-t-il vu ? Ensuite je tourne, je monte et j'étalonne. J'ai travaillé comme ça pour les 10 ans de la Maison François Lassère à Charroux, et pour les pergolas de Domatisme. Vous recevez un premier montage, puis deux séries de retouches sont comprises.",
+      "Présenter une entreprise, fêter un anniversaire, donner la parole à une équipe ou à des clients. On commence par discuter : à qui s'adresse le film, et où sera-t-il vu ? Ensuite je tourne, je monte et j'étalonne. Un même tournage peut donner plusieurs vidéos : un film horizontal pour votre site ou un écran d'événement, et des versions verticales plus courtes pour les réseaux. La musique est libre de droits et comprise dans le prix, et vous utilisez les vidéos pour votre communication sans limite de durée. Vous recevez un premier montage, puis deux séries de retouches sont comprises.",
     tags: ["Corporate", "Institutionnel", "Cinématographique", "Montage"],
     vimeo_id: "1188799371",
     vimeo_embed: "https://player.vimeo.com/video/1188799371?background=1&autoplay=1&loop=1&muted=1&playlist=1188799371&dnt=1",
