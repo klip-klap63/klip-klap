@@ -3,7 +3,6 @@ import re,sys,os
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from shapely import affinity as af, get_parts
-SORTIE=os.path.expanduser('~/Desktop/logo-arrondi/'); os.makedirs(SORTIE,exist_ok=True)
 SRC=os.path.expanduser('~/Pictures/KLIP_KLAP/LOGO_FINAL/klipklap-face-dore.svg')
 COUL=['#D09400','#A86F00','#784F00','#472F08','#1E1608']; FACE='#F5C800'; PAS=20
 def lire():
@@ -17,7 +16,7 @@ def lire():
         out.append(p)
     return out
 def arrondir(g,ext,creux):
-    q=dict(quad_segs=14)
+    q=dict(quad_segs=28)
     a=g.buffer(-ext,**q).buffer(ext,**q)          # angles sortants
     return a.buffer(creux,**q).buffer(-creux,**q) # angles rentrants
 def tirer(g,n):
@@ -68,10 +67,10 @@ def ecrire(L,marge=6,carre=None,fond=None):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" role="img"><title>KLIP KLAP</title>{f}{corps}</svg>'
 if __name__=='__main__':
     L=lire(); O=unary_union(L); B=corps_plein(O); EXT=26
-    open(SORTIE+'recree.svg','w').write(ecrire(couches(O,B,COUL,PAS)))
+    open('gen/recree.svg','w').write(ecrire(couches(O,B,COUL,PAS)))
     F=unary_union([arrondir(g,EXT,9) for g in L]); Br=arrondir(corps_plein(O,34),EXT,9).union(F).union(ponts(O,34))
-    s=ecrire(couches(F,Br,COUL,PAS)); open(SORTIE+'arrondi.svg','w').write(s); print('logo',len(s),s[40:62])
+    s=ecrire(couches(F,Br,COUL,PAS)); open('gen/arrondi.svg','w').write(s); print('logo',len(s),s[40:62])
     K=min(L,key=lambda g:g.bounds[0]+g.bounds[1]); k=arrondir(K,EXT,9)
     c3=['#D09400','#784F00','#1E1608']
-    open(SORTIE+'k-fond.svg','w').write(ecrire(couches(k,k,c3,22),carre=1.5,fond='#F2EDE1'))
-    open(SORTIE+'k.svg','w').write(ecrire(couches(k,k,c3,22),carre=1.03))
+    open('gen/k-fond.svg','w').write(ecrire(couches(k,k,c3,22),carre=1.5,fond='#F2EDE1'))
+    open('gen/k.svg','w').write(ecrire(couches(k,k,c3,22),carre=1.03))

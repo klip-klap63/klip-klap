@@ -20,15 +20,17 @@ export const logos = {
   doreArrondi: { fichier: '/logo/dore-arrondi/klipklap-face-dore-arrondi.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
   // Silhouette générale bombée, mêmes couches et mêmes couleurs
   doreBombe: { fichier: '/logo/dore-bombe/klipklap-face-dore-bombe.svg', largeur: 1368, hauteur: 769, arrondi: 14, couleurs: dore },
-  // À plat, bloc rectangulaire, angles nettement arrondis (logo actuel)
+  // À plat, bloc rectangulaire, angles nettement arrondis
   doreRond: { fichier: '/logo/dore-rond/klipklap-face-dore-rond.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
+  // Le bloc entier est un rectangle aux quatre coins arrondis (logo actuel)
+  doreBloc: { fichier: '/logo/dore-bloc/klipklap-face-dore-bloc.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
   // Courbe générale légère, lettres d'origine
   doreDoux: { fichier: '/logo/dore-doux/klipklap-face-dore-doux.svg', largeur: 1368, hauteur: 769, arrondi: 14, couleurs: dore },
 };
 
-export const logoActif = logos.doreRond;
+export const logoActif = logos.doreBloc;
 /** Le même logo sur une seule ligne, pour la grande ouverture de l'accueil. */
-export const logoLigne = { fichier: '/logo/dore-rond/klipklap-face-dore-rond-ligne.svg', largeur: 2753, hauteur: 412 };
+export const logoLigne = { fichier: '/logo/dore-bloc/klipklap-face-dore-bloc-ligne.svg', largeur: 2753, hauteur: 412 };
 
 /** Relief en escalier de 1px : mêmes bandes et même angle (bas gauche) que le logo. */
 export function relief(epaisseurBande: number): string {
