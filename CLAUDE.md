@@ -38,7 +38,7 @@ Je suis une **société de production audiovisuelle indépendante** proposant un
 - **Esprit** : papier et tirages photo. Fond crème, sections nuit en alternance, photos légèrement penchées avec la tranche du logo, grain léger et mobile.
 - **Couleurs** (une seule source : `src/config/logo.ts` et le haut de `src/styles/global.css`) : jaune `#F5C800`, crème `#F8F1E0`, nuit `#1E1608`. Relief seulement : `#D09400`, `#A86F00`, `#784F00`, `#472F08`.
 - **Police** : Archivo partout (`public/fonts/archivo.woff2`, licence libre). Titres en 600, approche serrée ; texte en 450.
-- **Logo** : `public/logo/dore-egal/` (bloc, ligne, K). Généré par `_originals/logo-arrondi/egal.py`, lettres équilibrées à l'œil. Ne pas toucher aux originaux de `~/Pictures/KLIP_KLAP/LOGO_FINAL`.
+- **Logo** : `public/logo/dore-jumeau/` (bloc, ligne) et `public/logo/dore-egal/k.svg` (K seul). Généré par `_originals/logo-arrondi/jumeau.py` : K, L et P strictement identiques dans les deux mots, I et A de même largeur. Ne pas toucher aux originaux de `~/Pictures/KLIP_KLAP/LOGO_FINAL`.
 - **Icônes d'onglet** : `public/klipklap-k-*.png`. Changer le nom des fichiers à chaque nouvelle version (cache de Safari).
 - **Logos clients** : `public/images/references/`, tous dans l'encre nuit, liste dans `src/data/site.ts`.
 - **Accessibilité** : respecter « réduire les animations », contraste AA, navigation au clavier.

@@ -24,15 +24,17 @@ export const logos = {
   doreRond: { fichier: '/logo/dore-rond/klipklap-face-dore-rond.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
   // Le bloc entier est un rectangle aux quatre coins arrondis
   doreBloc: { fichier: '/logo/dore-bloc/klipklap-face-dore-bloc.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
-  // Même bloc, lettres équilibrées à l'œil entre les deux mots (logo actuel)
+  // Même bloc, lettres équilibrées à l'œil entre les deux mots
   doreEgal: { fichier: '/logo/dore-egal/klipklap-face-dore-egal.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
+  // Un seul K, un seul L, un seul P, copiés à l'identique dans les deux mots ; I et A de même largeur (logo actuel)
+  doreJumeau: { fichier: '/logo/dore-jumeau/klipklap-face-dore-jumeau.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
   // Courbe générale légère, lettres d'origine
   doreDoux: { fichier: '/logo/dore-doux/klipklap-face-dore-doux.svg', largeur: 1368, hauteur: 769, arrondi: 14, couleurs: dore },
 };
 
-export const logoActif = logos.doreEgal;
+export const logoActif = logos.doreJumeau;
 /** Le même logo sur une seule ligne, pour la grande ouverture de l'accueil. */
-export const logoLigne = { fichier: '/logo/dore-egal/klipklap-face-dore-egal-ligne.svg', largeur: 2753, hauteur: 412 };
+export const logoLigne = { fichier: '/logo/dore-jumeau/klipklap-face-dore-jumeau-ligne.svg', largeur: 2753, hauteur: 412 };
 
 /** Relief en escalier de 1px : mêmes bandes et même angle (bas gauche) que le logo. */
 export function relief(epaisseurBande: number): string {
