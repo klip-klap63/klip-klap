@@ -74,7 +74,22 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
         var j = Math.floor(Math.random() * (i + 1)), t = cartes[i];
         cartes[i] = cartes[j]; cartes[j] = t;
       }
-      cartes.forEach(function (c, i) { grille.appendChild(c); c.dataset.place = i % 6; });
+      // Six places qui se répètent : 0 et 3 sont seules sur leur rangée, presque pleine largeur.
+      // Une vidéo verticale n'y va jamais : elle passe à la place suivante, à deux par rangée.
+      window.kkRanger = function (liste) {
+        var file = liste.slice(), place = 0;
+        while (file.length) {
+          var seule = place % 3 === 0;
+          var k = seule ? file.findIndex(function (c) { return !c.classList.contains('vertical'); }) : 0;
+          if (k >= 0) {
+            var c = file.splice(k, 1)[0];
+            c.dataset.place = place;
+            grille.appendChild(c);
+          }
+          place = (place + 1) % 6;
+        }
+      };
+      window.kkRanger(cartes);
     })();
   </script>
   <script type="application/json" id="jeu" set:html={JSON.stringify(jeu)}></script>
@@ -95,7 +110,8 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
       const avant = new Map(cartes.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
       const gardees = cartes.filter((c) => b.dataset.filtre === 'tous' || c.dataset.categorie === b.dataset.filtre);
       cartes.forEach((c) => { c.hidden = true; });
-      gardees.forEach((c, i) => { c.hidden = false; c.dataset.place = String(i % 6); });
+      gardees.forEach((c) => { c.hidden = false; });
+      (window as any).kkRanger(gardees);
       total.textContent = String(gardees.length);
       filtres.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       if (calme) return;
@@ -223,24 +239,26 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
   .outils p { font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 
   /* ── Collage : six places qui se répètent, de tailles et de hauteurs différentes ── */
-  .collage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(60px, 7vw, 120px) clamp(20px, 2vw, 36px); align-items: center; padding: 50px calc(var(--marge) + 10px) clamp(120px, 13vw, 220px); overflow: clip; }
-  li { grid-column: 1 / span 7; }
+  .collage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(56px, 6vw, 110px) clamp(20px, 2.4vw, 44px); align-items: center; padding: 50px calc(var(--marge) + 10px) clamp(120px, 13vw, 220px); overflow: clip; }
+  li { grid-column: 1 / span 11; }
   li[hidden] { display: none; }
-  li[data-place='1'] { grid-column: 9 / span 4; }
-  li[data-place='2'] { grid-column: 2 / span 4; }
-  li[data-place='3'] { grid-column: 6 / span 7; }
-  li[data-place='4'] { grid-column: 1 / span 5; }
-  li[data-place='5'] { grid-column: 7 / span 5; }
+  li[data-place='1'] { grid-column: 1 / span 6; }
+  li[data-place='2'] { grid-column: 7 / span 6; margin-top: 7vw; }
+  li[data-place='3'] { grid-column: 2 / span 11; }
+  li[data-place='4'] { grid-column: 1 / span 7; }
+  li[data-place='5'] { grid-column: 8 / span 5; margin-top: 9vw; }
   li a { display: block; }
   li .tirage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; transition: rotate 300ms var(--ease-out), scale 300ms var(--ease-out); }
-  li:nth-child(4n + 1) .tirage { rotate: -2.4deg; }
-  li:nth-child(4n + 2) .tirage { rotate: 3deg; }
-  li:nth-child(4n + 3) .tirage { rotate: -1.4deg; }
-  li:nth-child(4n) .tirage { rotate: 1.8deg; }
+  li .tirage { rotate: -1.2deg; }
+  li[data-place='1'] .tirage { rotate: -2.4deg; }
+  li[data-place='2'] .tirage { rotate: 2.2deg; }
+  li[data-place='3'] .tirage { rotate: 1.3deg; }
+  li[data-place='4'] .tirage { rotate: 1.6deg; }
+  li[data-place='5'] .tirage { rotate: -2.6deg; }
   h2 { margin-top: 28px; font-size: clamp(18px, 1.7vw, 26px); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; }
   li p { color: var(--relief3); margin-top: 6px; }
   /* Vidéo verticale : vrai format, le zoom écarte les bords flous de la miniature YouTube */
-  .vertical a { width: min(100%, 350px); margin: auto; }
+  .vertical a { width: min(100%, 520px, 52svh); margin: auto; }
   .vertical .tirage { aspect-ratio: 9 / 16; container-type: size; }
   .vertical img { --l: max(calc(100cqw / .315), calc(100cqh * 1.7778)); position: absolute; inset: auto; top: 50%; left: 50%; max-width: none; width: var(--l); height: calc(var(--l) * .5625); transform: translate(-50%, -50%); }
 
@@ -249,7 +267,7 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
   :global(.defile) li.posee a, :global(.defile) li a:focus-visible { opacity: 1; transform: none; }
 
   @media (hover: hover) and (pointer: fine) {
-    li a:hover .tirage { rotate: 0deg; scale: 1.03; }
+    li[data-place] a:hover .tirage { rotate: 0deg; scale: 1.02; }
     .place .tirage:hover:not(.tenue) { scale: 1.03; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -262,10 +280,9 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
     .large { display: none; }
     #melanger { bottom: 20px; }
     .collage { gap: 70px 16px; }
-    li, li[data-place] { grid-column: 1 / -1; }
-    li:is([data-place='1'], [data-place='4']) { grid-column: 4 / -1; }
-    li:is([data-place='2'], [data-place='5']) { grid-column: 1 / span 10; }
-    .vertical a { width: 74%; }
+    li, li[data-place] { grid-column: 1 / -1; margin-top: 0; }
+    .collage { padding-inline: calc(var(--marge) + 2px) var(--marge); }
+    .vertical a { width: 88%; }
     :global(.defile) li a { transform: translate(-30px, 90px) rotate(-9deg); }
   }
 </style>
