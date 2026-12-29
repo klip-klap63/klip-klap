@@ -32,110 +32,17 @@ Je suis une **société de production audiovisuelle indépendante** proposant un
 
 ## 🎨 Charte graphique
 
-Charte extraite du logo officiel **Klip-Klap**.
+> Mise à jour le 29 décembre 2026 après la refonte. **Cette section prime** sur les anciennes consignes de style plus bas (Road Rage, Helvetica Now, fond noir, curseur 6px).
+> Charte complète et fichiers : `../CHARTE_KLIP_KLAP/` (PDF, logos SVG/PNG/PDF, police, icônes, mises en situation).
 
-### Palette de couleurs
-
-```css
-/* === COULEURS PRINCIPALES === */
---color-bg:           #000000;   /* Noir pur — fond général */
---color-primary:      #F5C800;   /* Jaune doré — couleur signature Klip-Klap */
---color-primary-glow: #FFD700;   /* Jaune vif — hover, accents, highlights */
---color-primary-dark: #C9A200;   /* Jaune foncé — états actifs, borders */
-
-/* === TEXTES === */
---color-text:         #FFFFFF;   /* Blanc — texte principal sur fond noir */
---color-text-muted:   #AAAAAA;   /* Gris clair — textes secondaires */
---color-text-subtle:  #666666;   /* Gris moyen — placeholders, métadonnées */
-
-/* === SURFACES === */
---color-surface:      #0D0D0D;   /* Noir légèrement relevé — cartes, sections */
---color-surface-2:    #1A1A1A;   /* Gris très sombre — hover states, inputs */
---color-border:       #2A2A2A;   /* Bordures subtiles */
---color-border-accent:#F5C800;   /* Bordure accentuée (jaune) */
-```
-
-### Esprit visuel
-
-- **Ambiance** : Sombre, cinématographique, percutant — contraste fort noir/jaune
-- **Énergie** : Raw, créatif, artisanal — le logo brush lettering transmet un côté fait main, authentique
-- **Contraste** : Toujours utiliser du blanc ou du jaune sur fond noir — jamais de gris moyen comme texte principal
-- **Accents** : Le jaune `#F5C800` est réservé aux éléments importants (CTA, titres clés, hover, icônes actives)
-
-### Typographies
-
-```css
-/* ═══════════════════════════════════════
-   SYSTÈME TYPOGRAPHIQUE KLIP KLAP
-   ═══════════════════════════════════════ */
-
-/* H1 / Logo / Accroches hero — identité Klip Klap */
---font-display: 'Road Rage', Impact, sans-serif;
-
-/* H2 / H3 / Navigation / Sous-titres / Corps — Helvetica Now */
---font-body: 'Helvetica Now Display', 'Helvetica Now', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-```
-
-#### Road Rage
-- **Source** : Google Fonts — `https://fonts.google.com/specimen/Road+Rage`
-- **Import** : `@import url('https://fonts.googleapis.com/css2?family=Road+Rage&display=swap');`
-- **Usage** : Logo dans le header · H1 hero uniquement · Accroches très grandes (48px+)
-- **Ne pas utiliser** en dessous de 32px — illisible · Jamais pour du texte courant
-
-#### Helvetica Now Display
-- **Source** : Adobe Fonts (inclus dans Creative Cloud) — **NE PAS utiliser Google Fonts**
-- **Intégration dans Astro** :
-  1. Aller sur [fonts.adobe.com](https://fonts.adobe.com) → rechercher "Helvetica Now Display"
-  2. Créer un Web Project Adobe Fonts → copier le `<link>` ou le code CSS fourni
-  3. Ajouter le lien dans `src/layouts/BaseLayout.astro` dans le `<head>`
-  4. Utiliser `font-family: 'Helvetica Now Display', 'Helvetica Neue', Helvetica, sans-serif;`
-- **Variantes à activer** : Light (300) · Regular (400) · Medium (500) · Bold (700)
-- **Usage** :
-  - H2, H3 : weight 300–400, letter-spacing -0.5px
-  - Navigation : weight 400, letter-spacing 2–3px, uppercase, font-size 12px
-  - Sous-titres eyebrow : weight 400, letter-spacing 4–5px, uppercase, couleur `#F5C800`
-  - Corps de texte : weight 300, line-height 1.7, couleur `#999`
-  - Boutons : weight 500, letter-spacing 3px, uppercase
-  - Labels / tags : weight 400, letter-spacing 3px, uppercase, font-size 10–11px
-
-#### Hiérarchie typographique complète
-
-| Élément | Police | Taille | Weight | Couleur |
-|---|---|---|---|---|
-| Logo header | Road Rage | 32px | — | #F5C800 |
-| H1 hero | Road Rage | 64–80px | — | #fff / #F5C800 |
-| Eyebrow (au-dessus H1) | Helvetica Now | 11px | 400 | #F5C800 |
-| H2 section | Helvetica Now | 36–42px | 300 | #fff |
-| H3 sous-section | Helvetica Now | 22–28px | 400 | #fff |
-| Navigation | Helvetica Now | 12px | 400 | #888 → #fff hover |
-| Corps de texte | Helvetica Now | 14–15px | 300 | #999 |
-| Bouton primaire | Helvetica Now | 11px | 500 | #000 sur #F5C800 |
-| Bouton secondaire | Helvetica Now | 11px | 400 | #fff sur transparent |
-| Labels / tags | Helvetica Now | 10px | 400 | #F5C800 |
-
-### Effets et styles
-
-```css
-/* Lueur jaune pour éléments mis en avant */
---glow-primary: 0 0 20px rgba(245, 200, 0, 0.3);
-
-/* Overlay sombre pour hero vidéo */
---overlay-hero: rgba(0, 0, 0, 0.55);
-
-/* Transitions */
---transition-fast: 150ms ease;
---transition-base: 250ms ease;
-```
-
-### Logo
-
-- **Fichier SVG** : `public/logo/logo_klip_klap.svg` ✓ (reçu)
-- **Fichier PNG** : `public/logo/logo_klip_klap.png` (fallback)
-- **Usage** : Placer en blanc ou jaune selon le contexte. Sur fond clair hypothétique : version jaune uniquement.
-- **Espace minimal** : 16px de marge autour du logo
-- **Ne jamais** déformer, recolorer ou ajouter d'ombre au logo
-- Prévoir un emplacement `<Logo />` dans le header (height: 48px desktop, 36px mobile)
-- SVG reçu — utiliser le SVG en priorité, PNG en fallback
+- **Esprit** : papier et tirages photo. Fond crème, sections nuit en alternance, photos légèrement penchées avec la tranche du logo, grain léger et mobile.
+- **Couleurs** (une seule source : `src/config/logo.ts` et le haut de `src/styles/global.css`) : jaune `#F5C800`, crème `#F8F1E0`, nuit `#1E1608`. Relief seulement : `#D09400`, `#A86F00`, `#784F00`, `#472F08`.
+- **Police** : Archivo partout (`public/fonts/archivo.woff2`, licence libre). Titres en 600, approche serrée ; texte en 450.
+- **Logo** : `public/logo/dore-egal/` (bloc, ligne, K). Généré par `_originals/logo-arrondi/egal.py`, lettres équilibrées à l'œil. Ne pas toucher aux originaux de `~/Pictures/KLIP_KLAP/LOGO_FINAL`.
+- **Icônes d'onglet** : `public/klipklap-k-*.png`. Changer le nom des fichiers à chaque nouvelle version (cache de Safari).
+- **Logos clients** : `public/images/references/`, tous dans l'encre nuit, liste dans `src/data/site.ts`.
+- **Sons** : `src/scripts/sons.ts` (fabrication, réglage `VOLUME`) et `src/scripts/son.ts` (déclenchement). Toujours très discrets, bouton « Son » dans l'en-tête.
+- **Accessibilité** : respecter « réduire les animations », contraste AA, navigation au clavier.
 
 ---
 
