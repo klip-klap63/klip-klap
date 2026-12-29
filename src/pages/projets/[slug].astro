@@ -67,13 +67,13 @@ const creativeWork = {
   .projet { padding: clamp(28px, 3vw, 48px) var(--marge) clamp(80px, 9vw, 140px); }
   .retour { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; font-weight: 700; }
   .retour:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-  h1 { font-size: clamp(38px, 6.4vw, 104px); margin: 12px 0 clamp(28px, 3.4vw, 56px); overflow-wrap: break-word; }
-  .rangee { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 4fr); gap: clamp(36px, 4vw, 72px); align-items: end; padding-left: 20px; }
+  h1 { font-size: clamp(38px, 6.4vw, 104px); font-weight: 850; font-stretch: 88%; letter-spacing: -.04em; word-spacing: .06em; line-height: .92; margin: 12px 0 clamp(28px, 3.4vw, 56px); overflow-wrap: break-word; }
+  .rangee { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 4fr); gap: clamp(36px, 4vw, 72px); align-items: end; padding-left: 10px; }
   .lecteur { aspect-ratio: 16 / 9; background: var(--relief5); }
   .lecteur iframe { width: 100%; height: 100%; }
   .categorie { font-weight: 750; margin-bottom: 10px; }
-  .texte p:not(.categorie) { font-size: clamp(18px, 1.4vw, 21px); line-height: 1.5; max-width: 56ch; }
-  .texte .bouton { margin: 28px 0 10px 10px; }
+  .texte p:not(.categorie) { max-width: 56ch; }
+  .texte .bouton { margin: 26px 0 5px 5px; }
   @media (min-width: 801px) {
     /* Vidéo verticale : lecteur au format 9:16, titre et texte à côté */
     .vertical { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: clamp(48px, 6vw, 112px); }

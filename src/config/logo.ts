@@ -37,5 +37,5 @@ export function relief(epaisseurBande: number): string {
 export const variablesCss =
   ':root{' +
   Object.entries(logoActif.couleurs).map(([nom, valeur]) => `--${nom}:${valeur}`).join(';') +
-  `;--extrusion-s:${relief(2)};--extrusion-m:${relief(4)};--extrusion-l:${relief(7)}` +
+  `;--extrusion-xs:${relief(1)};--extrusion-s:${relief(2)};--extrusion-m:${relief(4)}` +
   '}';

@@ -2,8 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { services } from '../data/services';
 import { cadre } from '../data/site';
-
-const tons = ['jaune', 'blanc', 'brun', 'jaune', 'blanc'];
 ---
 
 <BaseLayout
@@ -16,13 +14,13 @@ const tons = ['jaune', 'blanc', 'brun', 'jaune', 'blanc'];
   </div>
 
   {services.map((s, i) => (
-    <article id={s.id} class:list={['prestation', tons[i % tons.length], { inverse: i % 2 === 1 }]}>
-      <h2 class="titre">{s.titre}</h2>
+    <article id={s.id} class:list={['prestation', 'blanc', { inverse: i % 2 === 1 }]}>
       <div class="rangee">
         <div class="film bloc" data-film={s.vimeo_embed} style={cadre(s.vimeo_id)}>
           <img src={`/images/posters/${s.vimeo_id}.webp`} alt="" loading={i ? 'lazy' : 'eager'} />
         </div>
         <div class="texte">
+          <h2 class="titre">{s.titre}</h2>
           <p>{s.description}</p>
           <ul>{s.tags.map((tag) => <li>{tag}</li>)}</ul>
           <a href="/contact" class="bouton">Demander un devis</a>
@@ -35,24 +33,24 @@ const tons = ['jaune', 'blanc', 'brun', 'jaune', 'blanc'];
 <style>
   .tete { padding-top: 14px; }
   .tete .ligne { padding-bottom: .1em; }
-  .tete p { padding: 12px var(--marge) 0; font-size: 20px; font-weight: 600; }
-  .prestation { padding: clamp(56px, 7vw, 112px) var(--marge) clamp(72px, 9vw, 144px); }
-  .prestation .titre { font-size: clamp(42px, 8.2vw, 136px); padding-bottom: clamp(28px, 3.4vw, 56px); }
-  .rangee { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(36px, 4.5vw, 80px); align-items: end; padding-left: 20px; }
+  .tete p { padding: 12px var(--marge) 32px; font-size: 20px; font-weight: 600; }
+  .prestation { padding: clamp(56px, 6vw, 96px) var(--marge) 0; }
+  .prestation:last-of-type { padding-bottom: clamp(72px, 9vw, 144px); }
+  .texte .titre { margin-bottom: 18px; }
+  .rangee { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(36px, 5vw, 88px); align-items: center; padding-left: 10px; }
   .film { aspect-ratio: 16 / 9; }
-  .inverse .rangee { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .inverse .rangee { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .inverse .film { order: 1; }
   /* Le contenu vertical garde son vrai format */
-  #reseaux-sociaux .rangee { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; }
-  #reseaux-sociaux .film { aspect-ratio: 9 / 16; width: min(100%, 440px); justify-self: end; }
-  .texte p { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; max-width: 52ch; }
-  .texte ul { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 22px 0 30px; font-weight: 750; }
-  .texte .bouton { margin: 0 0 10px 10px; }
+  #reseaux-sociaux .film { aspect-ratio: 9 / 16; width: min(100%, 320px); justify-self: center; }
+  .texte p { max-width: 52ch; }
+  .texte ul { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 18px 0 26px; font-weight: 650; }
+  .texte .bouton { margin: 0 0 5px 5px; }
   @media (max-width: 800px) {
     .tete { padding-top: 36px; }
-    .rangee, .inverse .rangee, #reseaux-sociaux .rangee { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
+    .rangee, .inverse .rangee { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
     .inverse .film { order: 0; }
-    #reseaux-sociaux .film { width: 74%; justify-self: start; }
+    #reseaux-sociaux .film { width: 62%; justify-self: start; }
     .texte { margin-left: -10px; }
   }
 </style>
