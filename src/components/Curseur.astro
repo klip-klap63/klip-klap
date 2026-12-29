@@ -11,7 +11,7 @@
   if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
     const html = document.documentElement, c = toile.getContext('2d')!;
     const style = getComputedStyle(html), jaune = style.getPropertyValue('--face'), sombre = style.getPropertyValue('--relief5');
-    const DUREE = 380, LARGEUR = 11; // longueur de la traînée (ms) et épaisseur au départ (px)
+    const DUREE = 380, LARGEUR = 7; // longueur de la traînée (ms) et épaisseur au départ (px)
     let traces: { x: number; y: number; t: number }[] = [], tourne = false, x = 0, y = 0;
 
     const taille = () => {
@@ -40,7 +40,7 @@
       const n = performance.now();
       traces = traces.filter((p) => n - p.t < DUREE);
       c.clearRect(0, 0, innerWidth, innerHeight);
-      ruban(n, sombre, 2, -2, 2);
+      ruban(n, sombre, 1.5, -1.5, 1.5);
       ruban(n, jaune, 0, 0, 0);
       tourne = traces.length > 1;
       if (tourne) requestAnimationFrame(image);
@@ -88,12 +88,12 @@
   .curseur #trainee, .curseur #curseur { opacity: 1; }
   html.curseur, html.curseur * { cursor: none !important; }
   #curseur i {
-    position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--face); box-shadow: -1px 1px 0 var(--relief2), -2px 2px 0 var(--relief4), -3px 3px 0 var(--relief5);
+    position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--face); box-shadow: -1px 1px 0 var(--relief3), -2px 2px 0 var(--relief5);
     transition: transform 220ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
   }
   /* Sur un élément cliquable : il devient un anneau transparent, qui laisse lire le mot pointé */
-  #curseur.actif i { transform: scale(2.2); background: transparent; box-shadow: inset 0 0 0 .7px var(--relief5), inset 0 0 0 3px var(--face), inset 0 0 0 3.7px var(--relief5); }
+  #curseur.actif i { transform: scale(2.2); background: transparent; box-shadow: inset 0 0 0 .5px var(--relief5), inset 0 0 0 1.8px var(--face), inset 0 0 0 2.3px var(--relief5); }
   #curseur.appui i { transform: scale(.75); }
   #curseur.actif.appui i { transform: scale(1.7); }
 </style>
