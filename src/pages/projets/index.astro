@@ -129,7 +129,7 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
     if (!calme) {
       /* ── Collage : chaque photo est jetée sur la page quand elle arrive à l'écran ── */
       const io = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('posee'); io.unobserve(e.target); dispatchEvent(new Event('kk:pose')); }
+        if (e.isIntersecting) { e.target.classList.add('posee'); io.unobserve(e.target); }
       }), { rootMargin: '0px 0px -12% 0px' });
       cartes.forEach((c) => io.observe(c));
 
@@ -149,7 +149,6 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
         };
       }
       function distribuer(delai: number) {
-        dispatchEvent(new CustomEvent('kk:distribue', { detail: { n: photos.length, delai } }));
         photos.forEach((p, i) => {
           p.x = p.y = 0; poser(p);
           p.el.animate([{ ...versPaquet(p), opacity: delai ? 0 : 1, offset: 0 }, { opacity: 1, offset: 0.12 }, { translate: '0px 0px', rotate: getComputedStyle(p.el).rotate }],

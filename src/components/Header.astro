@@ -14,11 +14,8 @@ const courant = (href: string): 'page' | undefined =>
     <ul>{navigation.map((n) => <li><a href={n.href} aria-current={courant(n.href)} data-astro-prefetch="viewport">{n.label}</a></li>)}</ul>
     <i class="barre" id="barre" aria-hidden="true"></i>
   </nav>
-  <div class="droite">
-    <button class="son" type="button" id="son" aria-pressed="false" aria-label="Sons du site"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span aria-hidden="true">Son</span></button>
-    <a class="bouton carre devis" href="/contact">Prendre contact</a>
-    <button class="ouvrir" type="button" aria-haspopup="dialog" id="ouvrir">Menu</button>
-  </div>
+  <a class="bouton carre devis" href="/contact">Prendre contact</a>
+  <button class="ouvrir" type="button" aria-haspopup="dialog" id="ouvrir">Menu</button>
 </header>
 
 <dialog id="menu" data-lenis-prevent aria-label="Menu" tabindex="-1" autofocus>
@@ -108,13 +105,7 @@ const courant = (href: string): 'page' | undefined =>
   /* Une seule barre, qui glisse vers le lien pointé puis revient sous la page en cours */
   .barre { position: absolute; left: 0; bottom: 0; width: 100px; height: 3px; background: var(--face); transform-origin: 0 50%; opacity: 0; pointer-events: none; }
   .barre.prete { transition: transform 420ms var(--ease-out), opacity 200ms ease; }
-  .droite { justify-self: end; display: flex; align-items: center; gap: 26px; }
-  /* Petites barres de niveau : hautes quand le son est actif, à plat quand il est coupé */
-  .son { display: flex; align-items: center; gap: 3px; min-height: 44px; padding: 0 4px; font-weight: 600; letter-spacing: -.03em; }
-  .son span { margin-left: 6px; }
-  .son i { width: 3px; height: 16px; background: currentColor; transform: scaleY(.2); transition: transform 260ms var(--ease-out); }
-  .son[aria-pressed='true'] i { transform: scaleY(var(--n)); }
-  .son i:nth-child(1) { --n: .5; } .son i:nth-child(2) { --n: 1; } .son i:nth-child(3) { --n: .7; } .son i:nth-child(4) { --n: .4; }
+  .devis { justify-self: end; }
   .ouvrir { display: none; justify-self: end; font-weight: 700; font-size: 18px; letter-spacing: -.03em; padding: 12px 0; min-width: 64px; text-align: right; }
   header[data-fond='sombre'] :focus-visible { outline-color: #fff; }
 
@@ -150,9 +141,6 @@ const courant = (href: string): 'page' | undefined =>
     header { grid-template-columns: 1fr auto; }
     nav, #entete .devis { display: none; }
     .ouvrir { display: block; }
-    .droite { gap: 10px; }
-    .son { min-width: 44px; justify-content: center; }
-    .son span { display: none; }
     header { padding-block: 9px; }
     .marque img { width: 74px; }
   }

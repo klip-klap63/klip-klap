@@ -41,7 +41,6 @@ Je suis une **société de production audiovisuelle indépendante** proposant un
 - **Logo** : `public/logo/dore-egal/` (bloc, ligne, K). Généré par `_originals/logo-arrondi/egal.py`, lettres équilibrées à l'œil. Ne pas toucher aux originaux de `~/Pictures/KLIP_KLAP/LOGO_FINAL`.
 - **Icônes d'onglet** : `public/klipklap-k-*.png`. Changer le nom des fichiers à chaque nouvelle version (cache de Safari).
 - **Logos clients** : `public/images/references/`, tous dans l'encre nuit, liste dans `src/data/site.ts`.
-- **Sons** : `src/scripts/sons.ts` (fabrication, réglage `VOLUME`) et `src/scripts/son.ts` (déclenchement). Toujours très discrets, bouton « Son » dans l'en-tête.
 - **Accessibilité** : respecter « réduire les animations », contraste AA, navigation au clavier.
 
 ---

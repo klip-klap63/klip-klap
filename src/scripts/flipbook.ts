@@ -24,7 +24,6 @@ function jouer(a: HTMLElement) {
     if (pretes.length < 2) return;
     i = (i + 1) % pretes.length;
     vues.forEach((v) => v.classList.toggle('vu', v === pretes[i]));
-    dispatchEvent(new Event('kk:vue'));
   };
   suite();
   const h = setInterval(suite, 420);
