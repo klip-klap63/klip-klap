@@ -4,17 +4,42 @@ import Appel from '../../components/Appel.astro';
 import { projets, categories } from '../../data/projets';
 
 const label = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+const vertical = (c: string) => c === 'reseaux-sociaux';
+
+// Places des photos sur la table : gauche %, haut %, largeur vw, angle. Les trois dernières manquent sur mobile.
+const places = [
+  [4, 15, 17, -8], [80, 13, 16, 9], [7, 60, 19, 6], [74, 60, 21, -6], [42, 75, 13.5, 3],
+  [27, 9, 14, 5], [56, 11, 15, -4], [62, 72, 9, 11],
+];
+const places2 = [[2, 13, 40, -8], [56, 15, 40, 7], [3, 62, 43, 6], [55, 60, 41, -6], [29, 76, 40, 2]];
+const surTable = ['ratz-attak-2026-aftermovie', 'theyko-enfer', 'residence-plaisance', 'malaka-tino', 'stjepan-scarabe', 'raw-real-6-cleon', 'blue-katrice-natural-high', 'halleatoires-2-aftermovie']
+  .map((slug) => projets.find((p) => p.slug === slug)!);
+const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, v: vertical(categorie) }));
 ---
 
 <BaseLayout
   title="Projets — Portfolio vidéaste en Auvergne | KLIP KLAP"
   description="Portfolio de KLIP KLAP, vidéaste à Clermont-Ferrand : aftermovies, clips musicaux, interviews, films corporate, captations drone en Auvergne et Puy-de-Dôme."
 >
-  <div class="tete" data-ton="clair">
+  <div class="table" id="table" data-ton="clair">
     <h1 class="geant">Projets</h1>
     <p class="sous">Portfolio</p>
-    <div class="tirage g" data-flotte="26"><img src="/images/tirages/foule.webp" alt="" width="800" height="450" /></div>
-    <div class="tirage d" data-flotte="34"><img src="/images/tirages/enfer.webp" alt="" width="1280" height="720" /></div>
+    <!-- Photos à attraper : les mêmes projets sont listés plus bas, donc ignorées par les lecteurs d'écran -->
+    <div aria-hidden="true">
+      {places.map(([x, y, l, a], i) => {
+        const p = surTable[i], m = places2[i];
+        return (
+          <div class:list={['place', { large: !m }]} style={`--x:${x};--y:${y};--l:${l};--a:${a}deg;` + (m ? `--mx:${m[0]};--my:${m[1]};--ml:${m[2]}` : '')}>
+            <div data-flotte={String(10 + ((i * 7) % 26))}>
+              <a class:list={['tirage', { debout: vertical(p.categorie) }]} href={`/projets/${p.slug}`} tabindex="-1" draggable="false">
+                <img src={p.thumbnail} alt="" width="1280" height="720" draggable="false" />
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+    <button class="bouton carre" id="melanger" type="button">Mélanger</button>
   </div>
 
   <div class="outils">
@@ -26,75 +51,221 @@ const label = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
     <p aria-live="polite"><span id="total">{projets.length}</span> projets</p>
   </div>
 
-  <ul class="grille" id="grille">
-    {projets.map((p) => (
-      <li class:list={{ vertical: p.categorie === 'reseaux-sociaux' }} data-categorie={p.categorie}>
-        <a href={`/projets/${p.slug}`}>
-          <span class="tirage"><img src={p.thumbnail} alt={p.titre} width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='/images/thumb-fallback.jpg'" /></span>
-          <h2>{p.titre}</h2>
-          <p>{label(p.categorie)}</p>
-        </a>
+  <ul class="collage" id="grille">
+    {projets.map((p, i) => (
+      <li class:list={{ vertical: vertical(p.categorie) }} data-categorie={p.categorie} data-place={i % 6}>
+        <div data-flotte={String([14, 44, 30, 18, 40, 22][i % 6])}>
+          <a href={`/projets/${p.slug}`}>
+            <span class="tirage"><img src={p.thumbnail} alt={p.titre} width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='/images/thumb-fallback.jpg'" /></span>
+            <h2>{p.titre}</h2>
+            <p>{label(p.categorie)}</p>
+          </a>
+        </div>
       </li>
     ))}
   </ul>
-
   <Appel droite="soir" />
 
   <script is:inline>
+    // Ordre mélangé à chaque chargement (Fisher-Yates), avant l'affichage
     (function () {
-      var grille = document.getElementById('grille');
-      var total = document.getElementById('total');
-      var filtres = document.querySelectorAll('[data-filtre]');
-
-      // Ordre mélangé à chaque chargement (Fisher-Yates)
-      var cartes = Array.from(grille.children);
+      var grille = document.getElementById('grille'), cartes = Array.from(grille.children);
       for (var i = cartes.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var t = cartes[i]; cartes[i] = cartes[j]; cartes[j] = t;
+        var j = Math.floor(Math.random() * (i + 1)), t = cartes[i];
+        cartes[i] = cartes[j]; cartes[j] = t;
       }
-      cartes.forEach(function (c) { grille.appendChild(c); });
-
-      filtres.forEach(function (b) {
-        b.addEventListener('click', function () {
-          var n = 0;
-          cartes.forEach(function (c) {
-            var ok = b.dataset.filtre === 'tous' || c.dataset.categorie === b.dataset.filtre;
-            c.hidden = !ok;
-            if (ok) n++;
-          });
-          total.textContent = String(n);
-          filtres.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        });
-      });
+      cartes.forEach(function (c, i) { grille.appendChild(c); c.dataset.place = i % 6; });
     })();
+  </script>
+  <script type="application/json" id="jeu" set:html={JSON.stringify(jeu)}></script>
+
+  <script>
+    import { calme } from '../../scripts/mouvement';
+    import { flipbook } from '../../scripts/flipbook';
+
+    const grille = document.getElementById('grille')!;
+    const cartes = Array.from(grille.children) as HTMLElement[];
+    const courbe = 'cubic-bezier(0.23, 1, 0.32, 1)';
+    flipbook(cartes.map((c) => c.querySelector('a')!));
+
+    /* ── Filtres : les photos glissent vers leur nouvelle place ── */
+    const total = document.getElementById('total')!;
+    const filtres = document.querySelectorAll<HTMLButtonElement>('[data-filtre]');
+    filtres.forEach((b) => b.addEventListener('click', () => {
+      const avant = new Map(cartes.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
+      const gardees = cartes.filter((c) => b.dataset.filtre === 'tous' || c.dataset.categorie === b.dataset.filtre);
+      cartes.forEach((c) => { c.hidden = true; });
+      gardees.forEach((c, i) => { c.hidden = false; c.dataset.place = String(i % 6); });
+      total.textContent = String(gardees.length);
+      filtres.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (calme) return;
+      gardees.forEach((c, i) => {
+        c.classList.add('posee');
+        const r = c.getBoundingClientRect(), a = avant.get(c);
+        if (r.top > innerHeight * 1.5) return;
+        const de = a
+          ? { transform: `translate(${a.left - r.left}px, ${a.top - r.top}px) rotate(${i % 2 ? 5 : -5}deg)` }
+          : { transform: `translateY(90px) rotate(${i % 2 ? 9 : -9}deg)`, opacity: 0 };
+        c.animate([de, { transform: 'none', opacity: 1 }], { duration: 560, delay: Math.min(i, 6) * 35, easing: courbe, fill: 'backwards' });
+      });
+    }));
+
+    if (!calme) {
+      /* ── Collage : chaque photo est jetée sur la page quand elle arrive à l'écran ── */
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('posee'); io.unobserve(e.target); }
+      }), { rootMargin: '0px 0px -12% 0px' });
+      cartes.forEach((c) => io.observe(c));
+
+      /* ── Table : distribuer, attraper, lancer, mélanger ── */
+      const table = document.getElementById('table')!;
+      const jeu: { slug: string; thumbnail: string; v: boolean }[] = JSON.parse(document.getElementById('jeu')!.textContent!);
+      const photos = Array.from(table.querySelectorAll<HTMLAnchorElement>('a.tirage')).map((el) => ({ el, x: 0, y: 0, elan: 0 }));
+      let dessus = 10;
+      const poser = (p: typeof photos[number]) => { p.el.style.translate = `${p.x}px ${p.y}px`; };
+
+      // Du paquet (centre de la table) vers la place de chacune
+      function versPaquet(p: typeof photos[number]) {
+        const t = table.getBoundingClientRect(), r = p.el.parentElement!.getBoundingClientRect();
+        return {
+          translate: `${t.left + t.width / 2 - r.left - r.width / 2}px ${t.top + t.height * 0.5 - r.top - r.height / 2}px`,
+          rotate: `${(Math.random() * 16 - 8).toFixed(1)}deg`,
+        };
+      }
+      function distribuer(delai: number) {
+        photos.forEach((p, i) => {
+          p.x = p.y = 0; poser(p);
+          p.el.animate([{ ...versPaquet(p), opacity: delai ? 0 : 1, offset: 0 }, { opacity: 1, offset: 0.12 }, { translate: '0px 0px', rotate: getComputedStyle(p.el).rotate }],
+            { duration: 760, delay: delai + i * 75, easing: courbe, fill: 'backwards' });
+        });
+      }
+      distribuer(140);
+
+      let occupe = false;
+      document.getElementById('melanger')!.addEventListener('click', async () => {
+        if (occupe) return;
+        occupe = true;
+        photos.forEach((p) => cancelAnimationFrame(p.elan));
+        await Promise.all(photos.map((p, i) => p.el.animate([{}, versPaquet(p)],
+          { duration: 340, delay: i * 25, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'both' }).finished));
+        const tas = jeu.slice().sort(() => Math.random() - 0.5);
+        await Promise.all(photos.map((p, i) => {
+          const img = p.el.querySelector('img')!;
+          p.el.href = `/projets/${tas[i].slug}`;
+          p.el.classList.toggle('debout', tas[i].v);
+          img.src = tas[i].thumbnail;
+          return Promise.race([img.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 900))]);
+        }));
+        photos.forEach((p) => p.el.getAnimations().forEach((a) => a.cancel()));
+        distribuer(0);
+        occupe = false;
+      });
+
+      photos.forEach((p) => {
+        let id = -1, dx = 0, dy = 0, vx = 0, vy = 0, t = 0, trajet = 0;
+        p.el.addEventListener('pointerdown', (e) => {
+          if (e.button || occupe) return;
+          cancelAnimationFrame(p.elan);
+          id = e.pointerId; dx = e.clientX - p.x; dy = e.clientY - p.y; vx = vy = trajet = 0; t = e.timeStamp;
+          p.el.closest<HTMLElement>('.place')!.style.zIndex = String(++dessus);
+        });
+        p.el.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== id) return;
+          const x = e.clientX - dx, y = e.clientY - dy, dt = Math.max(1, e.timeStamp - t);
+          trajet += Math.abs(x - p.x) + Math.abs(y - p.y);
+          if (trajet > 6 && !p.el.hasPointerCapture(id)) { p.el.setPointerCapture(id); p.el.classList.add('tenue'); }
+          vx = vx * 0.6 + ((x - p.x) / dt) * 0.4; vy = vy * 0.6 + ((y - p.y) / dt) * 0.4;
+          p.x = x; p.y = y; t = e.timeStamp; poser(p);
+        });
+        const lacher = (e: PointerEvent) => {
+          if (e.pointerId !== id) return;
+          id = -1;
+          p.el.classList.remove('tenue');
+          if (e.timeStamp - t > 80) vx = vy = 0;
+          // La photo glisse sur sa lancée, sans quitter la table
+          let avant = performance.now();
+          const glisse = (n: number) => {
+            const dt = Math.min(32, n - avant); avant = n;
+            p.x += vx * dt; p.y += vy * dt;
+            const b = table.getBoundingClientRect(), r = p.el.getBoundingClientRect(), mx = r.left + r.width / 2, my = r.top + r.height / 2;
+            if ((mx < b.left && vx < 0) || (mx > b.right && vx > 0)) vx *= -0.5;
+            if ((my < b.top + 60 && vy < 0) || (my > b.bottom && vy > 0)) vy *= -0.5;
+            vx *= 0.93 ** (dt / 16); vy *= 0.93 ** (dt / 16);
+            poser(p);
+            if (Math.hypot(vx, vy) > 0.02) p.elan = requestAnimationFrame(glisse);
+          };
+          if (Math.hypot(vx, vy) > 0.02) p.elan = requestAnimationFrame(glisse);
+        };
+        p.el.addEventListener('pointerup', lacher);
+        p.el.addEventListener('pointercancel', lacher);
+        // Un vrai clic ouvre le projet ; après un déplacement, non
+        p.el.addEventListener('click', (e) => { if (trajet > 6) e.preventDefault(); });
+      });
+    }
   </script>
 </BaseLayout>
 
 <style>
-  .outils { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 40px; margin: 0 var(--marge); padding: 26px 0 40px; border-top: 1px solid var(--filet); }
+  /* ── Table ── */
+  .table { position: relative; display: grid; place-content: center; min-height: 100svh; text-align: center; overflow: clip; }
+  .table h1 { margin: 0 0 0 -.06em; font-size: clamp(90px, 24vw, 440px); }
+  .sous { margin-top: clamp(20px, 4.6vw, 84px); font-weight: 600; letter-spacing: -.03em; }
+  .place { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--l) * 1vw); }
+  .place .tirage { position: relative; rotate: var(--a); aspect-ratio: 1.5; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: scale 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+  .place .debout { width: 58%; aspect-ratio: .7; margin: auto; }
+  .debout img { scale: 1.2; }
+  .place .tenue { cursor: grabbing; scale: 1.06; box-shadow: var(--extrusion-s), -24px 44px 60px rgb(30 22 8 / .3); }
+  #melanger { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; z-index: 9; }
+
+  .outils { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 40px; margin: 0 var(--marge); padding: 26px 0 40px; border-top: 1px solid var(--filet); }
   .filtres { display: flex; flex-wrap: wrap; gap: 14px 16px; padding-left: 5px; }
   .filtres [aria-pressed='true'] { background: var(--relief5); color: var(--face); }
   .outils p { font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 64px clamp(36px, 4vw, 72px); padding: 24px calc(var(--marge) + 10px) clamp(100px, 11vw, 180px); }
+
+  /* ── Collage : six places qui se répètent, de tailles et de hauteurs différentes ── */
+  .collage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(60px, 7vw, 120px) clamp(20px, 2vw, 36px); align-items: center; padding: 50px calc(var(--marge) + 10px) clamp(120px, 13vw, 220px); overflow: clip; }
+  li { grid-column: 1 / span 7; }
   li[hidden] { display: none; }
-  a { display: flex; flex-direction: column; height: 100%; }
-  li .tirage { overflow: hidden; transition: rotate 300ms var(--ease-out), scale 300ms var(--ease-out); }
-  li:nth-child(3n + 1) .tirage { rotate: -1.6deg; }
-  li:nth-child(3n + 2) .tirage { rotate: 1.2deg; }
-  li:nth-child(3n) .tirage { rotate: -.7deg; }
-  li img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  h2 { margin-top: 26px; font-size: 17px; font-weight: 650; letter-spacing: -.03em; line-height: 1.2; }
-  li p { color: var(--relief3); margin-top: 4px; }
-  /* Deux rangées pour une vidéo verticale ; le zoom écarte les bords flous de la miniature YouTube */
-  .vertical { grid-row: span 2; }
-  .vertical .tirage { flex: 1; position: relative; container-type: size; }
-  .vertical img { --l: max(calc(100cqw / .315), calc(100cqh * 1.7778)); position: absolute; top: 50%; left: 50%; max-width: none; width: var(--l); height: calc(var(--l) * .5625); transform: translate(-50%, -50%); }
-  @media (hover: hover) and (pointer: fine) { li a:hover .tirage { rotate: 0deg; scale: 1.025; } }
-  @media (max-width: 1100px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  li[data-place='1'] { grid-column: 9 / span 4; }
+  li[data-place='2'] { grid-column: 2 / span 4; }
+  li[data-place='3'] { grid-column: 6 / span 7; }
+  li[data-place='4'] { grid-column: 1 / span 5; }
+  li[data-place='5'] { grid-column: 7 / span 5; }
+  li a { display: block; }
+  li .tirage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; transition: rotate 300ms var(--ease-out), scale 300ms var(--ease-out); }
+  li:nth-child(4n + 1) .tirage { rotate: -2.4deg; }
+  li:nth-child(4n + 2) .tirage { rotate: 3deg; }
+  li:nth-child(4n + 3) .tirage { rotate: -1.4deg; }
+  li:nth-child(4n) .tirage { rotate: 1.8deg; }
+  h2 { margin-top: 28px; font-size: clamp(18px, 1.7vw, 26px); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; }
+  li p { color: var(--relief3); margin-top: 6px; }
+  /* Vidéo verticale : vrai format, le zoom écarte les bords flous de la miniature YouTube */
+  .vertical a { width: min(100%, 350px); margin: auto; }
+  .vertical .tirage { aspect-ratio: 9 / 16; container-type: size; }
+  .vertical img { --l: max(calc(100cqw / .315), calc(100cqh * 1.7778)); position: absolute; inset: auto; top: 50%; left: 50%; max-width: none; width: var(--l); height: calc(var(--l) * .5625); transform: translate(-50%, -50%); }
+
+  :global(.defile) li a { opacity: 0; transform: translate(-16vw, 130px) rotate(-14deg) scale(1.06); transition: transform 820ms var(--ease-out), opacity 260ms ease; }
+  :global(.defile) li:is([data-place='1'], [data-place='3'], [data-place='5']) a { transform: translate(16vw, 150px) rotate(13deg) scale(1.06); }
+  :global(.defile) li.posee a, :global(.defile) li a:focus-visible { opacity: 1; transform: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    li a:hover .tirage { rotate: 0deg; scale: 1.03; }
+    .place .tirage:hover:not(.tenue) { scale: 1.03; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #melanger { display: none; }
+    .place .tirage { cursor: pointer; }
+  }
   @media (max-width: 800px) {
-    .grille { grid-template-columns: minmax(0, 1fr); gap: 52px; }
-    .vertical { width: 72%; }
-    .vertical:nth-child(even) { justify-self: end; }
-    .vertical .tirage { flex: none; aspect-ratio: 9 / 16; }
+    .table h1 { font-size: 27vw; }
+    .place { left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: calc(var(--ml) * 1vw); }
+    .large { display: none; }
+    #melanger { bottom: 20px; }
+    .collage { gap: 70px 16px; }
+    li, li[data-place] { grid-column: 1 / -1; }
+    li:is([data-place='1'], [data-place='4']) { grid-column: 4 / -1; }
+    li:is([data-place='2'], [data-place='5']) { grid-column: 1 / span 10; }
+    .vertical a { width: 74%; }
+    :global(.defile) li a { transform: translate(-30px, 90px) rotate(-9deg); }
   }
 </style>

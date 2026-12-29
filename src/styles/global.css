@@ -106,6 +106,19 @@ main:focus { outline: none; }
   opacity: 0; transition: opacity 300ms ease;
 }
 .film iframe.joue { opacity: 1; }
+/* Chargement : l'image s'assombrit à peine et le petit K empile ses couches d'ombre en boucle */
+.film > img { transition: filter 500ms ease; }
+.film.charge > img { filter: brightness(.82) saturate(.8); }
+.attente { position: absolute; left: 50%; top: 50%; z-index: 1; width: clamp(38px, 11cqmin, 58px); translate: -50% -50%; opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+.film.charge .attente { opacity: 1; transition-delay: 250ms; }
+.attente svg { width: 100%; height: auto; overflow: visible; }
+.attente path { animation: empile 1.5s var(--ease-out) infinite; animation-delay: calc(var(--rang) * 130ms); }
+@keyframes empile { 0% { opacity: 0; } 22%, 70% { opacity: 1; } 92%, 100% { opacity: 0; } }
+.attente path[style*='--rang:0'] { animation: none; }
+
+/* Flipbook : images de la vidéo posées par-dessus la miniature */
+.tirage .vue { position: absolute; inset: 0; opacity: 0; }
+.tirage .vue.vu { opacity: 1; }
 
 @keyframes pose { from { opacity: 0; transform: translateY(70px) scale(.95); } }
 @media (prefers-reduced-motion: no-preference) {

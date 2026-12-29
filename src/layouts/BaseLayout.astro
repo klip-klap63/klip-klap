@@ -1,4 +1,5 @@
 ---
+import { readFileSync } from 'node:fs';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -17,6 +18,12 @@ const {
   description = 'KLIP KLAP — Production audiovisuelle : live multicam, drone DGAC, clips, corporate, réseaux sociaux.',
   ogImage = '/og-default.jpg',
 } = Astro.props;
+
+// Petit K affiché sur une vidéo pendant qu'elle charge : ses couches vont du fond vers la face
+let couche = 3;
+const petitK = readFileSync('public/logo/dore-doux/k.svg', 'utf8')
+  .replace(/ role="img"><title>.*?<\/title>/, '>')
+  .replace(/<path /g, () => `<path style="--rang:${couche--}" `);
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Les réseaux sociaux exigent une URL d'image absolue (https://…), pas un chemin relatif
@@ -190,6 +197,7 @@ const website = {
   </head>
   <body>
     <a href="#contenu" class="skip-link">Aller au contenu</a>
+    <template id="attente"><span class="attente" aria-hidden="true" set:html={petitK} /></template>
     <script is:inline>
       // Vidéos Vimeo muettes. L'image d'attente reste visible tant que la lecture n'a pas réellement
       // commencé : ni écran noir, ni message d'erreur si Vimeo est bloqué ou indisponible.
@@ -206,9 +214,21 @@ const website = {
             ['timeupdate', 'playProgress'].forEach(function (v) {
               e.source.postMessage(JSON.stringify({ method: 'addEventListener', value: v }), origine);
             });
-          } else if (d.event === 'timeupdate' || d.event === 'playProgress') f.classList.add('joue');
+          } else if (d.event === 'timeupdate' || d.event === 'playProgress') {
+            f.classList.add('joue');
+            pret(f.parentElement);
+          }
         });
+        // Le petit K s'efface dès que la vidéo joue, ou au bout de 12 s si Vimeo ne répond pas
+        function pret(cadre) {
+          var k = cadre.querySelector('.attente');
+          cadre.classList.remove('charge');
+          if (k) setTimeout(function () { k.remove(); }, 400);
+        }
         return function (cadre, src) {
+          cadre.appendChild(document.getElementById('attente').content.cloneNode(true));
+          cadre.classList.add('charge');
+          setTimeout(function () { pret(cadre); }, 12000);
           var f = document.createElement('iframe');
           f.src = src;
           f.allow = 'autoplay; fullscreen';

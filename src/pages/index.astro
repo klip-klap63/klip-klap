@@ -156,8 +156,11 @@ const faqSchema = {
 
   <script>
     import { lenis, calme, borne, surDefilement } from '../scripts/mouvement';
+    import { flipbook } from '../scripts/flipbook';
 
     const $ = <T extends HTMLElement>(s: string) => Array.from(document.querySelectorAll<T>(s));
+
+    flipbook($('#bande [data-categorie]'));
 
     // Prestations : celle qui passe au milieu de l'écran s'allume ; la souris ou le clavier priment.
     const lignes = $('.prestations li');
@@ -286,7 +289,7 @@ const faqSchema = {
   :global(.defile) #bande { position: absolute; left: 0; top: 50%; translate: 0 -50%; width: max-content; padding: 0 var(--marge) 0 0; overflow: visible; will-change: transform; }
   #bande li { --h: clamp(200px, min(25vw, 46svh), 460px); flex: none; width: calc(var(--h) * 1.62); }
   #bande .vertical { width: calc(var(--h) * .78); }
-  #bande .tirage { height: var(--h); overflow: hidden; box-shadow: var(--extrusion-s), -14px 30px 60px rgb(0 0 0 / .5); transition: rotate 300ms var(--ease-out), scale 300ms var(--ease-out); }
+  #bande .tirage { position: relative; height: var(--h); overflow: hidden; box-shadow: var(--extrusion-s), -14px 30px 60px rgb(0 0 0 / .5); transition: rotate 300ms var(--ease-out), scale 300ms var(--ease-out); }
   #bande .vertical .tirage { height: calc(var(--h) * 1.24); }
   #bande .vertical img { scale: 1.05; }
   #bande li:nth-child(odd) .tirage { rotate: -3deg; }
