@@ -6,7 +6,7 @@ import { logoActif, logoLigne } from '../config/logo';
 import { heroVideo, services } from '../data/services';
 import { projets, categories } from '../data/projets';
 import { faq } from '../data/faq';
-import { atouts, apropos, photo, cadre, contact } from '../data/site';
+import { atouts, apropos, photo, cadre, contact, references } from '../data/site';
 
 // Le logo est écrit dans la page pour que ses couches d'ombre puissent sortir une à une.
 // Dans le fichier elles vont du fond vers la face : la face a le rang 0.
@@ -118,6 +118,13 @@ const faqSchema = {
     </div>
   </section>
 
+  <section class="confiance" data-ton="clair">
+    <div class="cartouche"><h2 class="point">Ils m'ont fait confiance</h2></div>
+    <ul>
+      {references.map((r) => <li>{r.projet ? <a href={`/projets/${r.projet}`}>{r.nom}</a> : r.nom}</li>)}
+    </ul>
+  </section>
+
   <section class="faq" id="faq" data-ton="clair">
     <div class="faq-titre">
       <h2 class="point">Questions fréquentes</h2>
@@ -222,7 +229,18 @@ const faqSchema = {
 </BaseLayout>
 
 <style>
+  /* ── Ils m'ont fait confiance ── */
+  .confiance { padding: clamp(90px, 11vw, 190px) var(--marge) clamp(20px, 3vw, 50px); }
+  .confiance ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: .16em .42em; margin: clamp(34px, 4vw, 64px) 0 0; padding: 0; list-style: none; font-size: clamp(22px, 6.9vw, 27px); font-weight: 600; letter-spacing: -.055em; line-height: 1.04; }
+  .confiance li { display: flex; align-items: center; gap: .42em; }
+  .confiance li:not(:last-child)::after { content: ''; flex: none; width: .2em; height: .2em; margin-top: .12em; border-radius: .04em; background: var(--face); box-shadow: -1px 1px 0 var(--relief2), -2px 2px 0 var(--relief4), -3px 3px 0 var(--relief5); }
+  .confiance a { text-decoration: none; background: linear-gradient(var(--face), var(--face)) 0 92% / 0 .09em no-repeat; transition: background-size .35s cubic-bezier(.23, 1, .32, 1); }
+  .confiance a:focus-visible { background-size: 100% .09em; }
+  @media (hover: hover) and (pointer: fine) { .confiance a:hover { background-size: 100% .09em; } }
+
   section { position: relative; }
+
+  @media (min-width: 801px) { .confiance ul { font-size: clamp(42px, 5.3vw, 92px); } }
 
   /* ── Ouverture ── */
   .ouverture { display: flex; flex-direction: column; min-height: 100svh; padding: 84px var(--marge) 24px; overflow: clip; }

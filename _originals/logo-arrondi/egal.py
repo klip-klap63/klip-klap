@@ -62,10 +62,28 @@ def egales(L_,A_,I_=None,mode='barres'):
     else: i=box(x1-I_,6,x1,306); l1=pousser(L1,600,700,L_+A_-I_-318)
     bas=lambda g: af.translate(g,0,320)
     return [K,l if mode=='barres' else l1,i,p,bas(K),bas(l),a,bas(p)]
+# Correction à l'œil : un I plein paraît plus gros qu'un A et raccourcit le L voisin.
+# Le premier L est donc un peu plus long, le I un peu plus étroit et ses barres plus fines.
+def optique(l1=240,i_=304,l2=222,a_=322,barre=82,fut=62):
+    import bombe
+    A=egales(222,322)  # K,L,I,P,K,L,A,P ; P commun conservé
+    K,L,_,P,K2,L_b,Aa,P2=A
+    def pousser(g,x0,x1,dd):
+        import numpy as np, shapely
+        def f(c):
+            x=c[:,0]; return np.column_stack([np.where(x<=x0,x,np.where(x>=x1,x+dd,x0+(x-x0)*(x1-x0+dd)/(x1-x0))),c[:,1]])
+        return shapely.transform(shapely.segmentize(g,4),f).buffer(0).simplify(.05)
+    r=L.bounds[2]; u=(r-70,r-20)
+    La=pousser(L,*u,l1-222); Lb=pousser(L_b,*u,l2-222)
+    x0=La.bounds[2]+20; x1=P.bounds[0]-20
+    I=box(x0,6,x1,306).difference(unary_union([box(x0-1,6+barre,(x0+x1)/2-fut,306-barre),box((x0+x1)/2+fut,6+barre,x1+1,306-barre)]))
+    s=(P2.bounds[0]-20)-(Lb.bounds[2]+20); w=Aa.bounds[2]-Aa.bounds[0]
+    Ab=af.scale(Aa,s/w,1,origin=(Aa.bounds[2],0))
+    return [K,La,I,P,K2,Lb,Ab,P2]
 if __name__=='__main__':
     os.makedirs('rond',exist_ok=True)
     def sortir(nom,L,R,C):
         s=ecrire(dessiner(L,R,C)[1]); open(f'rond/{nom}.svg','w').write(s); print(nom,re.search('viewBox="0 0 ([^"]*)"',s)[1],len(s))
     ligne=lambda L:[af.translate(g,1258+125,-320) if g.bounds[1]>300 else g for g in L]
-    L=egales(222,322)
+    L=optique()
     sortir('klipklap-face-dore-egal',L,34,122); sortir('klipklap-face-dore-egal-ligne',ligne(L),34,92)

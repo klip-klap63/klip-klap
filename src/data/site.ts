@@ -53,3 +53,19 @@ export function cadre(vimeoId: string): string {
   const c = cadres[vimeoId] ?? { image: 1.7778, lecteur: 1.7778 };
   return `--image:${c.image};--lecteur:${c.lecteur}`;
 }
+
+// Clients et partenaires cités sur l'accueil. `projet` : page du projet réalisé, quand elle existe.
+export const references: { nom: string; projet?: string }[] = [
+  { nom: 'CPAM 63' },
+  { nom: 'Vulcania' },
+  { nom: 'SDIS 63' },
+  { nom: 'Université Clermont Auvergne', projet: 'onyx-festival-2026-aftermovie' },
+  { nom: 'SUC' },
+  { nom: 'Idée Santé', projet: 'idee-sante-retours-formation' },
+  { nom: 'Riom Forme', projet: 'riom-forme-pub-verticale' },
+  { nom: 'Domatisme', projet: 'domatisme-header-site' },
+  { nom: 'FC Châtel', projet: 'fc-chatel-rc-riorges-feminin' },
+  { nom: 'Team SR63', projet: 'rediffusion-live-team-sr63' },
+  { nom: 'Maison François Lassère', projet: 'maison-francois-lassere-10-ans-au-coeur-de-charroux' },
+  { nom: 'Résidence Plaisance', projet: 'residence-plaisance' },
+];

@@ -24,7 +24,7 @@ export const logos = {
   doreRond: { fichier: '/logo/dore-rond/klipklap-face-dore-rond.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
   // Le bloc entier est un rectangle aux quatre coins arrondis
   doreBloc: { fichier: '/logo/dore-bloc/klipklap-face-dore-bloc.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
-  // Même bloc, avec K, L et P strictement identiques dans les deux mots (logo actuel)
+  // Même bloc, lettres équilibrées à l'œil entre les deux mots (logo actuel)
   doreEgal: { fichier: '/logo/dore-egal/klipklap-face-dore-egal.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
   // Courbe générale légère, lettres d'origine
   doreDoux: { fichier: '/logo/dore-doux/klipklap-face-dore-doux.svg', largeur: 1368, hauteur: 769, arrondi: 14, couleurs: dore },
