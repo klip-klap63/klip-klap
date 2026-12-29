@@ -117,7 +117,7 @@ const prestations = [
   .field { display: grid; gap: 6px; }
   label { font-weight: 750; }
   .required { color: var(--relief3); }
-  input, select, textarea { width: 100%; min-height: 52px; padding: 12px 14px; background: #fff; border: 1px solid var(--relief5); border-radius: 0; caret-color: var(--relief2); }
+  input, select, textarea { width: 100%; min-height: 52px; padding: 12px 14px; background: #fff; border: 1px solid var(--relief5); border-radius: calc(var(--arrondi) * .6); caret-color: var(--relief2); }
   select { appearance: none; padding-right: 44px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m4 8 8 8 8-8' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
   textarea { min-height: 168px; resize: vertical; }
   ::placeholder { color: var(--relief3); opacity: 1; }
@@ -125,7 +125,7 @@ const prestations = [
   .bouton { justify-self: start; margin: 6px 0 5px 5px; }
   .form-rgpd { font-size: 15px; line-height: 1.5; }
   .form-rgpd a { text-decoration: underline; text-underline-offset: 3px; }
-  .form-success, .form-error { padding: 16px 18px; font-weight: 700; }
+  .form-success, .form-error { border-radius: calc(var(--arrondi) * .6); padding: 16px 18px; font-weight: 700; }
   .form-success { background: var(--face); }
   .form-error { background: var(--relief5); color: #fff; }
   .form-success[hidden], .form-error[hidden] { display: none; }

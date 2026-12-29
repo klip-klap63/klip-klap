@@ -60,11 +60,11 @@ main:focus { outline: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 16px 20px; padding-left: 5px; }
 
 /* ── Relief : même angle et mêmes bandes que le logo ── */
-.bloc { box-shadow: var(--extrusion-s); }
+.bloc { box-shadow: var(--extrusion-s); border-radius: var(--arrondi); overflow: hidden; }
 .bouton {
   display: inline-block; padding: 14px 24px; font-weight: 750; line-height: 1.3; text-align: center;
   background: var(--bouton, var(--face)); color: var(--relief5);
-  box-shadow: var(--extrusion-xs);
+  box-shadow: var(--extrusion-xs); border-radius: calc(var(--arrondi) * .72);
   transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
 }
 .bouton:active, .bouton[aria-pressed='true'] {
@@ -92,10 +92,6 @@ main:focus { outline: none; }
   }
   .souleve { transition: transform 200ms var(--ease-out); }
   .souleve:hover { transform: translate(4px, -4px); }
-}
-
-@media (max-width: 800px) {
-  .bloc { box-shadow: var(--extrusion-s); }
 }
 
 /* ── Ouverture : la face du logo se confond avec le jaune, seule son ombre la révèle.

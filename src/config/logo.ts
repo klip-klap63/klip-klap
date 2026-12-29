@@ -1,26 +1,26 @@
 // LOGO ET COULEURS DU SITE : le seul endroit à modifier.
 // Les couleurs sont celles du fichier SVG du logo, de la face vers le fond du relief.
 // Pour tester une autre version : copier ses fichiers dans public/logo/<nom>/,
-// ajouter une entrée ci-dessous, puis changer `logoActif`. Les icônes d'onglet (public/favicon*,
+// ajouter une entrée ci-dessous (`arrondi` : rayon des blocs du site, en pixels, assorti au logo), puis changer `logoActif`. Les icônes d'onglet (public/favicon*,
 // apple-touch-icon, icon-512) et l'image de partage (og-default.jpg) sont des fichiers à remplacer à la main.
 
-export const logos = {
-  dore: {
-    fichier: '/logo/dore/klipklap-face-dore.svg',
-    largeur: 1370,
-    hauteur: 732,
-    couleurs: {
-      face: '#F5C800',
-      relief1: '#D09400',
-      relief2: '#A86F00',
-      relief3: '#784F00',
-      relief4: '#472F08',
-      relief5: '#1E1608',
-    },
-  },
+const dore = {
+  face: '#F5C800',
+  relief1: '#D09400',
+  relief2: '#A86F00',
+  relief3: '#784F00',
+  relief4: '#472F08',
+  relief5: '#1E1608',
 };
 
-export const logoActif = logos.dore;
+export const logos = {
+  // Version d'origine, angles vifs : copie exacte du fichier LOGO_FINAL
+  dore: { fichier: '/logo/dore/klipklap-face-dore.svg', largeur: 1370, hauteur: 732, arrondi: 0, couleurs: dore },
+  // Mêmes lettres, mêmes couches et mêmes couleurs, angles arrondis
+  doreArrondi: { fichier: '/logo/dore-arrondi/klipklap-face-dore-arrondi.svg', largeur: 1370, hauteur: 732, arrondi: 14, couleurs: dore },
+};
+
+export const logoActif = logos.doreArrondi;
 
 /** Relief en escalier de 1px : mêmes bandes et même angle (bas gauche) que le logo. */
 export function relief(epaisseurBande: number): string {
@@ -37,5 +37,5 @@ export function relief(epaisseurBande: number): string {
 export const variablesCss =
   ':root{' +
   Object.entries(logoActif.couleurs).map(([nom, valeur]) => `--${nom}:${valeur}`).join(';') +
-  `;--extrusion-xs:${relief(1)};--extrusion-s:${relief(2)};--extrusion-m:${relief(4)}` +
+  `;--arrondi:${logoActif.arrondi}px;--extrusion-xs:${relief(1)};--extrusion-s:${relief(2)};--extrusion-m:${relief(4)}` +
   '}';

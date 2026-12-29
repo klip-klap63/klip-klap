@@ -27,7 +27,7 @@ function courant(href: string): 'page' | undefined {
 <style>
   /* Le logo pend du haut de page sur un aplat du brun le plus profond de son relief */
   header { display: flex; justify-content: space-between; align-items: flex-start; padding-right: var(--marge); }
-  .marque { background: var(--relief5); padding: 14px 20px 14px var(--marge); }
+  .marque { background: var(--relief5); padding: 14px 20px 14px var(--marge); border-bottom-right-radius: calc(var(--arrondi) * 1.6); }
   .marque:focus-visible { outline-offset: -4px; outline-color: #fff; }
   .marque img { width: 128px; height: auto; }
   nav ul { display: flex; gap: 32px; padding-top: 18px; }
