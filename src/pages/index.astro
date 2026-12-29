@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Appel from '../components/Appel.astro';
 import { logoActif, logoLigne } from '../config/logo';
 import { heroVideo, services } from '../data/services';
 import { projets, categories } from '../data/projets';
@@ -43,7 +44,6 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  papier
   title="Vidéaste Clermont-Ferrand — Live, drone, clips | KLIP KLAP"
   description="Vidéaste à Clermont-Ferrand et en Auvergne : captation live multicam, prises de vue drone DGAC, clips musicaux et films corporate. Devis rapide."
 >
@@ -134,22 +134,9 @@ const faqSchema = {
     </div>
   </section>
 
-  <section class="appel" data-ton="sombre">
-    <div class="ecran" id="ecran">
-      <img class="fond" src="/images/tirages/enfer.webp" alt="" width="1280" height="720" loading="lazy" />
-      <div class="mots">
-        <div class="tirage a1" data-flotte="30"><img src="/images/tirages/bandage.webp" alt="" width="800" height="450" loading="lazy" /></div>
-        <h2>Travaillons ensemble</h2>
-        <div class="tirage a2" data-flotte="40"><img src="/images/tirages/scene.webp" alt="" width="800" height="450" loading="lazy" /></div>
-      </div>
-      <a class="bouton carre" href="/contact">Demander un devis</a>
-    </div>
-  </section>
+  <Appel />
 
   <script is:inline define:vars={{ tirage }}>
-    // L'accueil a sa propre ouverture : pas de second chargement en passant aux autres pages
-    try { sessionStorage.setItem('kk_ouverture', '1'); } catch (_) {}
-
     // Tirage au sort de deux projets différents par rubrique, à chaque chargement de la page
     (function () {
       var pris = {};
@@ -168,12 +155,9 @@ const faqSchema = {
   </script>
 
   <script>
-    import Lenis from 'lenis';
+    import { lenis, calme, borne, surDefilement } from '../scripts/mouvement';
 
-    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fin = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const $ = <T extends HTMLElement>(s: string) => Array.from(document.querySelectorAll<T>(s));
-    const borne = (v: number) => Math.min(1, Math.max(0, v));
 
     // Prestations : celle qui passe au milieu de l'écran s'allume ; la souris ou le clavier priment.
     const lignes = $('.prestations li');
@@ -205,8 +189,7 @@ const faqSchema = {
       addEventListener('scroll', milieu, { passive: true });
       milieu();
     } else {
-      document.documentElement.classList.add('defile');
-      const lenis = new Lenis({ lerp: 0.1, anchors: true });
+      surDefilement(milieu);
 
       // Projets : la section reste en place pendant que les tirages traversent l'écran.
       const section = $('.projets')[0], bande = $('#bande')[0];
@@ -219,76 +202,21 @@ const faqSchema = {
       new ResizeObserver(mesurer).observe(bande);
       addEventListener('resize', mesurer);
       mesurer();
+      surDefilement(() => {
+        const avance = Math.min(course, Math.max(0, -section.getBoundingClientRect().top));
+        bande.style.transform = `translate3d(${(depart() - avance).toFixed(1)}px,0,0)`;
+      });
       // Au clavier, on amène le tirage ciblé au milieu de l'écran
       bande.addEventListener('focusin', (e) => {
         const cible = e.target as HTMLElement;
         if (!cible.matches(':focus-visible')) return;
         const li = cible.closest('li')!;
         const x = borne((depart() + li.offsetLeft + li.offsetWidth / 2 - innerWidth / 2) / course) * course;
-        lenis.scrollTo(section.offsetTop + x, { immediate: true, force: true });
+        lenis!.scrollTo(section.offsetTop + x, { immediate: true, force: true });
       });
-
-      // Tirages : ils suivent légèrement la souris et le défilement, chacun à sa profondeur.
-      const flottants = $('[data-flotte]').map((el) => ({ el, k: Number(el.dataset.flotte), vu: false }));
-      const io = new IntersectionObserver((es) => es.forEach((e) => { flottants.find((f) => f.el === e.target)!.vu = e.isIntersecting; }), { rootMargin: '120px' });
-      flottants.forEach((f) => io.observe(f.el));
-      let sx = 0, sy = 0, x = 0, y = 0;
-      if (fin) addEventListener('pointermove', (e) => { sx = e.clientX / innerWidth - 0.5; sy = e.clientY / innerHeight - 0.5; }, { passive: true });
-
-      const ecran = $('#ecran')[0], pied = document.getElementById('pied')!;
-      let dernier = -1;
-      function image(t: number) {
-        lenis.raf(t);
-        x += (sx - x) * 0.07; y += (sy - y) * 0.07;
-        for (const f of flottants) {
-          if (!f.vu) continue;
-          const r = f.el.parentElement!.getBoundingClientRect();
-          const p = (r.top + r.height / 2) / innerHeight - 0.5;
-          f.el.style.translate = `${(x * f.k).toFixed(2)}px ${(y * f.k + Math.max(-1, Math.min(1, p)) * f.k * 1.6).toFixed(2)}px`;
-        }
-        if (scrollY !== dernier) {
-          dernier = scrollY;
-          milieu();
-          const avance = Math.min(course, Math.max(0, -section.getBoundingClientRect().top));
-          bande.style.transform = `translate3d(${(depart() - avance).toFixed(1)}px,0,0)`;
-          // Fin de page : l'écran se resserre et découvre le pied
-          const h = pied.offsetHeight, q = borne(1 - (pied.parentElement!.getBoundingClientRect().bottom - innerHeight) / h);
-          ecran.style.clipPath = `inset(0 ${(q * 1.4).toFixed(3)}vw 0 round ${(q * 22).toFixed(1)}px)`;
-          pied.style.transform = `translateY(${((q - 1) * 34).toFixed(2)}%)`;
-          pied.style.opacity = String(0.25 + q * 0.75);
-        }
-        requestAnimationFrame(image);
-      }
-      addEventListener('resize', () => { dernier = -1; });
-      requestAnimationFrame(image);
     }
   </script>
 </BaseLayout>
-
-<style is:global>
-  /* ── Direction « papier et tirages » ── */
-  .papier { --papier: #fafaf8; word-spacing: .06em; background: var(--papier); font-size: 16px; }
-  html:has(.papier) { scroll-behavior: auto; scrollbar-color: var(--relief5) var(--papier); }
-  /* Grain : une seule texture posée sur toute la page, images comprises */
-  .papier::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: url('/images/grain.webp') 0 0 / 220px; }
-  .papier .sombre { background: var(--relief5); color: #fff; }
-  .papier .sombre :focus-visible { outline-color: #fff; }
-
-  /* Petit carré jaune en tête de rubrique */
-  .papier .point { display: flex; align-items: center; gap: 12px; font-size: clamp(20px, 1.6vw, 24px); font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
-  .papier .point::before { content: ''; flex: none; width: .72em; height: .72em; border-radius: 3px; background: var(--face); box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief3), -3px 3px 0 var(--relief5); }
-  .papier .sombre .point::before, .papier footer .point::before { box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief2), -3px 3px 0 var(--relief3); }
-  .papier .cartouche { padding-top: 26px; border-top: 1px solid rgb(30 22 8 / .14); }
-  .papier .sombre .cartouche { border-color: rgb(255 255 255 / .16); }
-
-  .papier .bouton.carre { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; font-weight: 650; letter-spacing: -.03em; border-radius: 7px; }
-  .papier .bouton.carre::before { content: ''; width: 18px; height: 18px; border-radius: 4px; background: var(--relief5); transition: border-radius 200ms var(--ease-out), scale 200ms var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { .papier .bouton.carre:hover::before { border-radius: 9px; scale: .72; } }
-
-  /* Tirage photo : posé de travers, avec la tranche en couches du logo */
-  .papier .tirage { display: block; border-radius: 6px; box-shadow: var(--extrusion-xs), -14px 26px 40px rgb(30 22 8 / .22); }
-  .papier .tirage > * { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-</style>
 
 <style>
   section { position: relative; }
@@ -299,10 +227,10 @@ const faqSchema = {
   .logo { width: min(80vw, 150svh); }
   .mobile { display: none; }
   .logo :global(svg) { width: 100%; height: auto; overflow: visible; }
-  .t0 { width: min(43vw, 74svh); aspect-ratio: 1.62; margin-top: calc(min(80vw, 150svh) * -.026); rotate: .8deg; z-index: 2; }
+  .t0 { width: min(60vw, 99svh); aspect-ratio: 1.78; margin-top: calc(min(80vw, 150svh) * -.026); rotate: .8deg; z-index: 2; }
   .t1, .t2 { position: absolute; aspect-ratio: 1.5; }
-  .t1 { width: min(17vw, 30svh); left: 7%; top: 53%; rotate: -8deg; }
-  .t2 { width: min(18vw, 31svh); right: 8.5%; top: 58%; rotate: 7deg; z-index: 3; }
+  .t1 { width: min(17vw, 30svh); left: 3.5%; top: 55%; z-index: 3; rotate: -8deg; }
+  .t2 { width: min(18vw, 31svh); right: 3.5%; top: 61%; rotate: 7deg; z-index: 3; }
   .bas { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; font-weight: 600; letter-spacing: -.03em; line-height: 1.25; }
   .bas h1 { font-weight: 600; }
   .lieu { display: flex; align-items: center; gap: 22px; white-space: nowrap; }
@@ -318,7 +246,6 @@ const faqSchema = {
     .bas { animation: pose 500ms var(--ease-out) backwards 900ms; }
   }
   @keyframes couche { from { opacity: 0; } }
-  @keyframes pose { from { opacity: 0; transform: translateY(70px) scale(.95); } }
 
   /* ── À propos ── */
   .apropos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 90px); padding: 30px var(--marge) clamp(90px, 10vw, 170px); }
@@ -377,23 +304,12 @@ const faqSchema = {
   .faq-titre { position: sticky; top: 90px; align-self: start; }
   .faq-titre .tirage { width: min(100%, 350px); aspect-ratio: 1.5; margin: 40px 0 34px 6px; rotate: -2deg; }
   .faq-titre p { font-weight: 550; letter-spacing: -.02em; }
-  details { border-bottom: 1px solid rgb(30 22 8 / .16); }
-  details:first-child { border-top: 1px solid rgb(30 22 8 / .16); }
+  details { border-bottom: 1px solid var(--filet); }
+  details:first-child { border-top: 1px solid var(--filet); }
   summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 4px 24px 0; font-size: clamp(19px, 1.65vw, 25px); font-weight: 600; letter-spacing: -.045em; line-height: 1.15; }
   details p { max-width: 64ch; padding: 0 40px 30px 0; }
   summary i { flex: none; width: 15px; height: 15px; border-radius: 3px; background: var(--face); box-shadow: var(--extrusion-xs); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
   details[open] i { transform: translate(-4px, 4px); box-shadow: -1px 1px 0 var(--relief5); }
-
-  /* ── Appel final ── */
-  .appel { background: var(--relief5); }
-  .ecran { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; min-height: 112svh; padding: 90px var(--marge); overflow: clip; color: #fff; }
-  .fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .mots { position: relative; }
-  .appel h2 { position: relative; font-size: clamp(52px, 11vw, 190px); font-weight: 600; letter-spacing: -.065em; line-height: .92; text-align: center; max-width: 7em; }
-  .appel .tirage { position: absolute; width: clamp(100px, 15vw, 240px); aspect-ratio: 1.5; }
-  .a1 { left: -12%; top: -34%; rotate: -9deg; }
-  .a2 { right: -13%; bottom: -30%; rotate: 8deg; z-index: 1; }
-  .appel .bouton { position: relative; font-size: 20px; }
 
   @media (hover: hover) and (pointer: fine) {
     #bande a:hover .tirage { rotate: 0deg; scale: 1.03; }
@@ -404,9 +320,9 @@ const faqSchema = {
     .ouverture { padding-top: 78px; }
     .large { display: none; }
     .mobile { display: block; width: min(94%, 52svh); }
-    .t0 { width: 78%; aspect-ratio: 1.45; margin-top: -26px; }
-    .t1 { width: 34%; left: -2%; top: auto; bottom: 14%; z-index: 3; }
-    .t2 { width: 36%; right: -2%; top: auto; bottom: 8%; }
+    .t0 { width: 100%; aspect-ratio: 1.3; margin-top: -26px; }
+    .t1 { width: 34%; left: -2%; top: auto; bottom: 3%; z-index: 3; }
+    .t2 { width: 36%; right: -2%; top: auto; bottom: 0; }
     .bas { flex-direction: column; align-items: flex-start; gap: 16px; }
     .apropos, .faq { grid-template-columns: minmax(0, 1fr); }
     .portrait { margin-bottom: 40px; }
@@ -417,11 +333,6 @@ const faqSchema = {
     .prestations .g { right: auto; left: calc(50% - 47vw); translate: 0 -108%; }
     .prestations .d { left: auto; right: calc(50% - 47vw); translate: 0 14%; }
     .projets h2 { font-size: 27vw; }
-    .appel h2 { font-size: 15.5vw; }
-    .appel .tirage { width: 34vw; }
-    .a1 { left: -2%; top: -62%; }
-    .a2 { right: -2%; bottom: -150px; }
-    .appel .bouton { margin-top: 110px; }
     details p { padding-right: 0; }
   }
 </style>

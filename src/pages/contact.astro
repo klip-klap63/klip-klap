@@ -15,20 +15,25 @@ const prestations = [
   title="Contact et devis vidéo en Auvergne | KLIP KLAP"
   description="Contactez-moi pour votre projet vidéo à Clermont-Ferrand et en Auvergne : live multicam, drone DGAC, clips, corporate. Je vous réponds rapidement."
 >
-  <div class="contact jaune">
+  <div class="contact" data-ton="clair">
     <div class="invitation">
-      <h1><span class="ligne" data-ajuste>Parlons de</span> <span class="ligne" data-ajuste>votre projet</span></h1>
+      <h1><span>Parlons de</span> <span>votre projet</span></h1>
       <p class="intro">
         Décrivez votre projet et je reviendrai vers vous rapidement pour
         discuter des détails et établir un devis.
       </p>
-      <p class="intitule">Adresse</p>
-      <p>39 rue Jean Groslier<br />Châtel-Guyon</p>
+      <div class="lieu">
+        <div>
+          <p class="point">Adresse</p>
+          <p>39 rue Jean Groslier<br />Châtel-Guyon</p>
+        </div>
+        <div class="tirage" data-flotte="18"><img src="/images/tirages/halle.webp" alt="" width="480" height="871" loading="lazy" /></div>
+      </div>
     </div>
           <form
             action="https://formspree.io/f/xykoepad"
             method="POST"
-            class="contact-form bloc blanc"
+            class="contact-form"
           >
 
             <div class="field-row">
@@ -62,7 +67,7 @@ const prestations = [
               <textarea id="message" name="message" rows="6" required placeholder="Décrivez votre projet, vos dates, votre budget..."></textarea>
             </div>
 
-            <button type="submit" class="bouton">Envoyer le message</button>
+            <button type="submit" class="bouton carre">Envoyer le message</button>
 
             <p class="form-rgpd">
               Vos informations servent uniquement à répondre à votre demande et à établir un devis.
@@ -106,23 +111,26 @@ const prestations = [
 </BaseLayout>
 
 <style>
-  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 88px); align-items: start; padding: clamp(28px, 3vw, 48px) var(--marge) clamp(80px, 9vw, 140px); }
-  .invitation { position: sticky; top: 32px; }
-  h1 .ligne { padding: 0 0 .14em; line-height: .86; }
-  .intro { font-size: 19px; font-weight: 600; line-height: 1.4; margin: 20px 0 36px; max-width: 34ch; }
-  .intitule { font-weight: 750; }
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 88px); align-items: start; padding: clamp(120px, 10vw, 170px) var(--marge) clamp(110px, 11vw, 180px); }
+  .invitation { position: sticky; top: 110px; }
+  h1 { font-size: clamp(56px, 8.3vw, 150px); font-weight: 600; letter-spacing: -.07em; line-height: .88; }
+  h1 span { display: block; white-space: nowrap; }
+  .intro { font-size: 19px; font-weight: 550; letter-spacing: -.03em; line-height: 1.3; margin: 34px 0 48px; max-width: 34ch; }
+  .lieu { display: flex; align-items: flex-start; gap: clamp(36px, 6vw, 100px); }
+  .lieu .point { margin-bottom: 10px; }
+  .lieu .tirage { width: clamp(120px, 12vw, 190px); aspect-ratio: .82; rotate: 5deg; }
 
-  .contact-form { display: grid; gap: 22px; padding: clamp(22px, 3vw, 48px); margin-left: 10px; }
+  .contact-form { display: grid; gap: 22px; padding: clamp(22px, 3vw, 48px); margin-left: 10px; background: #fff; border-radius: 10px; box-shadow: var(--extrusion-s), -14px 30px 60px rgb(30 22 8 / .16); }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .field { display: grid; gap: 6px; }
-  label { font-weight: 750; }
+  label { font-weight: 600; letter-spacing: -.03em; }
   .required { color: var(--relief3); }
-  input, select, textarea { width: 100%; min-height: 52px; padding: 12px 14px; background: #fff; border: 1px solid var(--relief5); border-radius: calc(var(--arrondi) * .6); caret-color: var(--relief2); }
+  input, select, textarea { width: 100%; min-height: 52px; padding: 12px 14px; background: #fff; border: 1px solid rgb(30 22 8 / .55); border-radius: 6px; caret-color: var(--relief2); }
   select { appearance: none; padding-right: 44px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m4 8 8 8 8-8' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
   textarea { min-height: 168px; resize: vertical; }
   ::placeholder { color: var(--relief3); opacity: 1; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--relief1); outline-offset: 0; }
-  .bouton { justify-self: start; margin: 6px 0 5px 5px; }
+  .contact-form .bouton { justify-self: start; margin: 6px 0 5px 5px; }
   .form-rgpd { font-size: 15px; line-height: 1.5; }
   .form-rgpd a { text-decoration: underline; text-underline-offset: 3px; }
   .form-success, .form-error { border-radius: calc(var(--arrondi) * .6); padding: 16px 18px; font-weight: 700; }
@@ -131,8 +139,9 @@ const prestations = [
   .form-success[hidden], .form-error[hidden] { display: none; }
 
   @media (max-width: 800px) {
-    .contact { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
+    .contact { grid-template-columns: minmax(0, 1fr); padding-top: 116px; }
     .invitation { position: static; }
+    h1 { font-size: 16.6vw; }
     .contact-form { margin-left: 10px; }
   }
   @media (max-width: 520px) { .field-row { grid-template-columns: minmax(0, 1fr); } }

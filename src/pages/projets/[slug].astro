@@ -38,14 +38,14 @@ const creativeWork = {
   ogImage={projet.thumbnail}
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(creativeWork)}></script>
-  <article class:list={['projet', { vertical: projet.categorie === 'reseaux-sociaux' }]}>
+  <article class:list={['projet', 'sombre', { vertical: projet.categorie === 'reseaux-sociaux' }]} data-ton="sombre">
     <a href="/projets" class="retour">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.5" /></svg>
       Tous les projets
     </a>
     <h1 class="titre">{projet.titre}</h1>
     <div class="rangee">
-      <div class="lecteur bloc">
+      <div class="lecteur tirage">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${projet.youtube_id}?rel=0&modestbranding=1`}
           title={projet.titre}
@@ -54,24 +54,25 @@ const creativeWork = {
           loading="lazy"
         ></iframe>
       </div>
-      <div class="texte jaune">
-        <p class="categorie">{categoryLabel}</p>
+      <div class="texte">
+        <p class="categorie point">{categoryLabel}</p>
         {projet.description && <p>{projet.description}</p>}
-        <a href={`https://youtu.be/${projet.youtube_id}`} target="_blank" rel="noopener noreferrer" class="bouton">Voir sur YouTube</a>
+        <a href={`https://youtu.be/${projet.youtube_id}`} target="_blank" rel="noopener noreferrer" class="bouton carre">Voir sur YouTube</a>
       </div>
     </div>
   </article>
 </BaseLayout>
 
 <style>
-  .projet { padding: clamp(28px, 3vw, 48px) var(--marge) clamp(80px, 9vw, 140px); }
-  .retour { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; font-weight: 700; }
+  .projet { min-height: 100svh; padding: clamp(104px, 8vw, 140px) var(--marge) clamp(80px, 9vw, 140px); }
+  .retour { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; font-weight: 600; letter-spacing: -.03em; }
   .retour:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-  h1 { font-size: clamp(38px, 6.4vw, 104px); font-weight: 850; font-stretch: 88%; letter-spacing: -.04em; word-spacing: .06em; line-height: .92; margin: 12px 0 clamp(28px, 3.4vw, 56px); overflow-wrap: break-word; }
+  h1 { margin: 14px 0 clamp(32px, 3.6vw, 60px); font-size: clamp(38px, 6.4vw, 108px); overflow-wrap: break-word; }
   .rangee { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 4fr); gap: clamp(36px, 4vw, 72px); align-items: end; padding-left: 10px; }
   .lecteur { aspect-ratio: 16 / 9; background: var(--relief5); }
   .lecteur iframe { width: 100%; height: 100%; }
-  .categorie { font-weight: 750; margin-bottom: 10px; }
+  .categorie { margin-bottom: 18px; }
+  .texte p:not(.categorie) { color: #c9c3b8; }
   .texte p:not(.categorie) { max-width: 56ch; }
   .texte .bouton { margin: 26px 0 5px 5px; }
   @media (min-width: 801px) {

@@ -1,4 +1,4 @@
-/* KLIP KLAP : styles communs.
+/* KLIP KLAP : styles communs, direction « papier et tirages ».
    Les couleurs viennent toutes de src/config/logo.ts (variables --face et --relief1 à --relief5). */
 
 @font-face {
@@ -10,6 +10,8 @@
 }
 
 :root {
+  --papier: #fafaf8;
+  --filet: rgb(30 22 8 / .16);
   --marge: clamp(18px, 2.4vw, 40px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -17,13 +19,26 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
 
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-color: var(--relief5) var(--face); }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--relief5) var(--papier); }
 body {
-  background: var(--face);
+  background: var(--papier);
   color: var(--relief5);
-  font: 450 17px/1.55 'Archivo', system-ui, sans-serif;
+  font: 450 16px/1.55 'Archivo', system-ui, sans-serif;
+  word-spacing: .06em;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+/* Grain : une seule texture très fine sur toute la page, images comprises, déplacée dix fois par seconde
+   comme les images d'une pellicule. Seul `transform` bouge : rien n'est redessiné. */
+body::after {
+  content: ''; position: fixed; inset: -192px; z-index: 90; pointer-events: none;
+  background: url('/images/grain.webp') 0 0 / 192px; animation: grain .8s steps(1) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 12.5% { transform: translate(-71px, 43px); }
+  25% { transform: translate(38px, -97px); } 37.5% { transform: translate(113px, 62px); }
+  50% { transform: translate(-129px, -34px); } 62.5% { transform: translate(57px, 141px); }
+  75% { transform: translate(-24px, -152px); } 87.5% { transform: translate(148px, -11px); }
 }
 ::selection { background: var(--relief5); color: var(--face); }
 
@@ -44,34 +59,41 @@ main:focus { outline: none; }
 .skip-link { position: absolute; left: 12px; top: -80px; z-index: 100; padding: 12px 20px; background: var(--relief5); color: var(--face); font-weight: 700; }
 .skip-link:focus { top: 12px; }
 
-/* ── Tons de fond ── */
-.jaune { --bouton: #fff; background: var(--face); color: var(--relief5); }
-.blanc { --bouton: var(--face); background: #fff; color: var(--relief5); }
-.brun { --bouton: var(--face); background: var(--relief5); color: #fff; }
-.brun :focus-visible { outline-color: #fff; }
+.sombre { --filet: rgb(255 255 255 / .16); background: var(--relief5); color: #fff; }
+.sombre :focus-visible { outline-color: #fff; }
 
-/* ── Affiche : lignes réglées sur la largeur (script dans BaseLayout) ── */
-.ligne { display: block; white-space: nowrap; padding-inline: var(--marge); font-size: 14vw; font-weight: 850; font-stretch: 88%; letter-spacing: -.04em; line-height: .8; }
-/* Titres de section : volontairement calmes, le géant est réservé au titre de page */
-.titre { font-size: clamp(28px, 3vw, 44px); font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
-.pied { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 40px; padding: 24px var(--marge) 40px; }
-.pied > .bouton { margin-left: 5px; }
-.pied p { font-size: 19px; font-weight: 600; text-wrap: balance; }
-.actions { display: flex; flex-wrap: wrap; gap: 16px 20px; padding-left: 5px; }
+/* ── Titres ── */
+.geant { font-size: clamp(60px, 16.4vw, 330px); font-weight: 600; letter-spacing: -.07em; line-height: .86; }
+.titre { font-size: clamp(34px, 4.6vw, 78px); font-weight: 600; letter-spacing: -.055em; line-height: .98; }
+/* Petit carré jaune en tête de rubrique */
+.point { display: flex; align-items: center; gap: 12px; font-size: clamp(20px, 1.6vw, 24px); font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
+.point::before { content: ''; flex: none; width: .72em; height: .72em; border-radius: 3px; background: var(--face); box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief3), -3px 3px 0 var(--relief5); }
+.sombre .point::before { box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief2), -3px 3px 0 var(--relief3); }
+.cartouche { padding-top: 26px; border-top: 1px solid var(--filet); }
+
+/* ── Ouverture des pages intérieures : mot géant et tirages posés dessus ── */
+.tete { position: relative; padding: clamp(120px, 11vw, 190px) var(--marge) clamp(56px, 7vw, 120px); text-align: center; overflow-x: clip; }
+.tete .geant { margin-left: -.06em; }
+.tete .sous { margin-top: 26px; font-weight: 600; letter-spacing: -.03em; }
+.tete .tirage { position: absolute; width: clamp(104px, 15vw, 250px); aspect-ratio: 1.5; }
+.tete .g { left: 5%; bottom: 6%; rotate: -8deg; }
+.tete .d { right: 5%; top: clamp(84px, 7vw, 120px); rotate: 7deg; }
 
 /* ── Relief : même angle et mêmes bandes que le logo ── */
-.bloc { box-shadow: var(--extrusion-s); border-radius: var(--arrondi); overflow: hidden; }
 .bouton {
-  display: inline-block; padding: 14px 24px; font-weight: 750; line-height: 1.3; text-align: center;
-  background: var(--bouton, var(--face)); color: var(--relief5);
-  box-shadow: var(--extrusion-xs); border-radius: calc(var(--arrondi) * .72);
+  display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; font-weight: 650; letter-spacing: -.03em; line-height: 1.6;
+  background: var(--face); color: var(--relief5); box-shadow: var(--extrusion-xs); border-radius: 7px;
   transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
 }
-.bouton:active, .bouton[aria-pressed='true'] {
-  transform: translate(-4px, 4px);
-  box-shadow: -1px 1px 0 var(--relief5);
-}
-.bouton:disabled { cursor: default; transform: translate(-4px, 4px); box-shadow: -1px 1px 0 var(--relief5); }
+.bouton.carre { padding-left: 10px; }
+.bouton.carre::before { content: ''; width: 18px; height: 18px; border-radius: 4px; background: var(--relief5); transition: border-radius 200ms var(--ease-out), scale 200ms var(--ease-out); }
+.bouton:active, .bouton[aria-pressed='true'], .bouton:disabled { transform: translate(-4px, 4px); box-shadow: -1px 1px 0 var(--relief5); }
+.bouton:disabled { cursor: default; }
+
+/* Tirage photo : posé de travers, avec la tranche en couches du logo */
+.tirage { display: block; border-radius: 6px; box-shadow: var(--extrusion-xs), -14px 26px 40px rgb(30 22 8 / .22); }
+.tirage > * { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.sombre .tirage { box-shadow: var(--extrusion-s), -14px 30px 60px rgb(0 0 0 / .5); }
 
 /* ── Vidéo Vimeo muette : image d'attente dessous, cadre toujours rempli ── */
 .film { display: block; position: relative; overflow: hidden; background: var(--relief5); container-type: size; }
@@ -85,34 +107,32 @@ main:focus { outline: none; }
 }
 .film iframe.joue { opacity: 1; }
 
+@keyframes pose { from { opacity: 0; transform: translateY(70px) scale(.95); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tete .geant, .tete .sous { animation: pose 600ms var(--ease-out) backwards; }
+  .tete .tirage { animation: pose 700ms var(--ease-out) backwards 180ms; }
+  .tete .d { animation-delay: 270ms; }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .bouton:hover:not(:active, [aria-pressed='true'], :disabled) {
     transform: translate(-2px, 2px);
     box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief3), -3px 3px 0 var(--relief5);
   }
-  .souleve { transition: transform 200ms var(--ease-out); }
-  .souleve:hover { transform: translate(4px, -4px); }
+  .bouton.carre:hover::before { border-radius: 9px; scale: .72; }
 }
-
-/* ── Ouverture : la face du logo se confond avec le jaune, seule son ombre la révèle.
-   Chaque couche du fichier SVG sort l'une après l'autre, de la plus claire à la plus profonde. ── */
-#ouverture {
-  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
-  background: var(--face); pointer-events: none;
-  transition: opacity 260ms var(--ease-out);
+@media (max-width: 800px) {
+  .tete { padding: 190px var(--marge) 110px; }
+  .tete .tirage { width: 33vw; }
+  .tete .g { left: 3%; bottom: 14px; }
+  .tete .d { right: 3%; top: 92px; }
 }
-#ouverture.fini { opacity: 0; }
-#ouverture svg { width: min(62vw, 460px); height: auto; }
-#ouverture path { opacity: 0; transition: opacity 240ms var(--ease-out); transition-delay: calc(var(--rang) * 110ms); }
-#ouverture.sorti path { opacity: 1; }
-#ouverture.rentre path { opacity: 0; transition-duration: 140ms; transition-delay: calc((5 - var(--rang)) * 45ms); }
 
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  body::after { animation: none; }
   .film iframe { display: none; }
-  .souleve:hover { transform: none; }
   @view-transition { navigation: none; }
 }

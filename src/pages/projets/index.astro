@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Appel from '../../components/Appel.astro';
 import { projets, categories } from '../../data/projets';
 
 const label = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
@@ -9,12 +10,14 @@ const label = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
   title="Projets — Portfolio vidéaste en Auvergne | KLIP KLAP"
   description="Portfolio de KLIP KLAP, vidéaste à Clermont-Ferrand : aftermovies, clips musicaux, interviews, films corporate, captations drone en Auvergne et Puy-de-Dôme."
 >
-  <div class="tete">
-    <h1><span class="ligne" data-ajuste>Projets</span></h1>
-    <p>Portfolio</p>
+  <div class="tete" data-ton="clair">
+    <h1 class="geant">Projets</h1>
+    <p class="sous">Portfolio</p>
+    <div class="tirage g" data-flotte="26"><img src="/images/tirages/foule.webp" alt="" width="800" height="450" /></div>
+    <div class="tirage d" data-flotte="34"><img src="/images/tirages/enfer.webp" alt="" width="1280" height="720" /></div>
   </div>
 
-  <div class="outils blanc">
+  <div class="outils">
     <div class="filtres" role="group" aria-label="Filtrer les projets">
       {categories.map((c) => (
         <button class="bouton" type="button" data-filtre={c.id} aria-pressed={c.id === 'tous' ? 'true' : 'false'}>{c.label}</button>
@@ -23,17 +26,19 @@ const label = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
     <p aria-live="polite"><span id="total">{projets.length}</span> projets</p>
   </div>
 
-  <ul class="grille blanc" id="grille">
+  <ul class="grille" id="grille">
     {projets.map((p) => (
       <li class:list={{ vertical: p.categorie === 'reseaux-sociaux' }} data-categorie={p.categorie}>
-        <a class="souleve" href={`/projets/${p.slug}`}>
-          <span class="bloc"><img src={p.thumbnail} alt={p.titre} width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='/images/thumb-fallback.jpg'" /></span>
+        <a href={`/projets/${p.slug}`}>
+          <span class="tirage"><img src={p.thumbnail} alt={p.titre} width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='/images/thumb-fallback.jpg'" /></span>
           <h2>{p.titre}</h2>
           <p>{label(p.categorie)}</p>
         </a>
       </li>
     ))}
   </ul>
+
+  <Appel droite="soir" />
 
   <script is:inline>
     (function () {
@@ -66,30 +71,30 @@ const label = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 </BaseLayout>
 
 <style>
-  .tete { padding-top: 14px; }
-  .tete .ligne { padding-bottom: .1em; }
-  .tete p { padding: 12px var(--marge) 32px; font-size: 20px; font-weight: 600; }
-  .outils { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 40px; padding: clamp(28px, 3vw, 48px) var(--marge) 28px; }
+  .outils { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 40px; margin: 0 var(--marge); padding: 26px 0 40px; border-top: 1px solid var(--filet); }
   .filtres { display: flex; flex-wrap: wrap; gap: 14px 16px; padding-left: 5px; }
-  .filtres .bouton { padding: 9px 16px; font-weight: 650; }
   .filtres [aria-pressed='true'] { background: var(--relief5); color: var(--face); }
-  .outils p { font-weight: 750; font-variant-numeric: tabular-nums; }
-  .grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 52px clamp(36px, 3.4vw, 56px); padding: 24px var(--marge) clamp(80px, 9vw, 140px) calc(var(--marge) + 10px); }
+  .outils p { font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 64px clamp(36px, 4vw, 72px); padding: 24px calc(var(--marge) + 10px) clamp(100px, 11vw, 180px); }
   li[hidden] { display: none; }
   a { display: flex; flex-direction: column; height: 100%; }
-  .bloc { display: block; overflow: hidden; }
-  img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  h2 { margin-top: 22px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+  li .tirage { overflow: hidden; transition: rotate 300ms var(--ease-out), scale 300ms var(--ease-out); }
+  li:nth-child(3n + 1) .tirage { rotate: -1.6deg; }
+  li:nth-child(3n + 2) .tirage { rotate: 1.2deg; }
+  li:nth-child(3n) .tirage { rotate: -.7deg; }
+  li img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  h2 { margin-top: 26px; font-size: 17px; font-weight: 650; letter-spacing: -.03em; line-height: 1.2; }
   li p { color: var(--relief3); margin-top: 4px; }
   /* Deux rangées pour une vidéo verticale ; le zoom écarte les bords flous de la miniature YouTube */
   .vertical { grid-row: span 2; }
-  .vertical .bloc { flex: 1; position: relative; container-type: size; }
+  .vertical .tirage { flex: 1; position: relative; container-type: size; }
   .vertical img { --l: max(calc(100cqw / .315), calc(100cqh * 1.7778)); position: absolute; top: 50%; left: 50%; max-width: none; width: var(--l); height: calc(var(--l) * .5625); transform: translate(-50%, -50%); }
+  @media (hover: hover) and (pointer: fine) { li a:hover .tirage { rotate: 0deg; scale: 1.025; } }
   @media (max-width: 1100px) { .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 800px) {
-    .tete { padding-top: 36px; }
-    .grille { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-left: calc(var(--marge) + 10px); }
+    .grille { grid-template-columns: minmax(0, 1fr); gap: 52px; }
     .vertical { width: 72%; }
-    .vertical .bloc { flex: none; aspect-ratio: 9 / 16; }
+    .vertical:nth-child(even) { justify-self: end; }
+    .vertical .tirage { flex: none; aspect-ratio: 9 / 16; }
   }
 </style>

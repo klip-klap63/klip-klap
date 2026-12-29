@@ -6,11 +6,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   title="Mentions légales — KLIP KLAP"
   description="Mentions légales du site KLIP KLAP — production audiovisuelle."
 >
-  <div class="tete">
-    <h1><span class="ligne" data-ajuste>Mentions légales</span></h1>
-    <p>Légal</p>
+  <div class="ouvre" data-ton="clair">
+    <h1>Mentions légales</h1>
+    <p class="point">Légal</p>
   </div>
-  <div class="mentions-content blanc">
+  <div class="mentions-content">
         <section>
           <h2>Éditeur du site</h2>
           <p>KLIP KLAP — nom commercial de Ronan Fayt, entrepreneur individuel (EI)</p>
@@ -112,18 +112,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </BaseLayout>
 
 <style>
-  .tete { padding-top: 14px; }
-  .tete .ligne { padding-block: .06em .12em; }
-  .tete p { padding: 12px var(--marge) 32px; font-size: 20px; font-weight: 600; }
-  .mentions-content { padding: clamp(40px, 5vw, 80px) var(--marge) clamp(72px, 8vw, 120px); }
-  section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(32px, 5vw, 80px); padding: 32px 0; scroll-margin-top: 16px; }
-  section + section { border-top: 1px solid var(--relief5); }
-  h2 { grid-row: 1 / 20; font-size: 22px; font-weight: 750; letter-spacing: -.025em; line-height: 1.08; }
+  .ouvre { padding: clamp(120px, 11vw, 180px) var(--marge) clamp(40px, 5vw, 80px); }
+  h1 { margin: 0 0 30px -.05em; font-size: clamp(50px, 10vw, 190px); font-weight: 600; letter-spacing: -.07em; line-height: .9; }
+  .mentions-content { padding: 0 var(--marge) clamp(90px, 9vw, 150px); }
+  section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(32px, 5vw, 80px); padding: 32px 0; scroll-margin-top: 80px; border-top: 1px solid var(--filet); }
+  h2 { grid-row: 1 / 20; font-size: 22px; font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
   section p { grid-column: 2; max-width: 70ch; }
   section p + p { margin-top: 10px; }
   section a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
   @media (max-width: 800px) {
-    .tete { padding-top: 36px; }
     section { grid-template-columns: minmax(0, 1fr); }
     h2 { grid-row: auto; margin-bottom: 14px; }
     section p { grid-column: 1; }

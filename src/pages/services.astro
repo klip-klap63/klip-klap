@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { services } from '../data/services';
+import Appel from '../components/Appel.astro';
 import { cadre } from '../data/site';
 ---
 
@@ -8,49 +9,49 @@ import { cadre } from '../data/site';
   title="Prestations vidéo en Auvergne — live, drone | KLIP KLAP"
   description="Services audiovisuels à Clermont-Ferrand et en Auvergne : captation live multicaméra, télépilote drone diplômé DGAC Puy-de-Dôme, clips musicaux, film corporate, réseaux sociaux."
 >
-  <div class="tete">
-    <h1><span class="ligne" data-ajuste>Prestations</span></h1>
-    <p>Savoir-faire</p>
+  <div class="tete" data-ton="clair">
+    <h1 class="geant">Prestations</h1>
+    <p class="sous">Savoir-faire</p>
+    <div class="tirage g" data-flotte="26"><img src="/images/tirages/raw-live.webp" alt="" width="800" height="450" /></div>
+    <div class="tirage d" data-flotte="34"><img src="/images/tirages/toits.webp" alt="" width="800" height="450" /></div>
   </div>
 
   {services.map((s, i) => (
-    <article id={s.id} class:list={['prestation', 'blanc', { inverse: i % 2 === 1 }]}>
-      <div class="rangee">
-        <div class="film bloc" data-film={s.vimeo_embed} style={cadre(s.vimeo_id)}>
-          <img src={`/images/posters/${s.vimeo_id}.webp`} alt="" loading={i ? 'lazy' : 'eager'} />
-        </div>
-        <div class="texte">
-          <h2 class="titre">{s.titre}</h2>
-          <p>{s.description}</p>
-          <ul>{s.tags.map((tag) => <li>{tag}</li>)}</ul>
-          <a href="/contact" class="bouton">Demander un devis</a>
+    <article id={s.id} class:list={['prestation', { sombre: i % 2 === 0, inverse: i % 2 === 1 }]} data-ton={i % 2 ? 'clair' : 'sombre'}>
+      <div class="texte">
+        <h2 class="titre">{s.titre}</h2>
+        <p>{s.description}</p>
+        <ul>{s.tags.map((tag) => <li>{tag}</li>)}</ul>
+        <a href="/contact" class="bouton carre">Demander un devis</a>
+      </div>
+      <div class="cote">
+        <div class="tirage" data-flotte="14">
+          <div class="film" data-film={s.vimeo_embed} style={cadre(s.vimeo_id)}>
+            <img src={`/images/posters/${s.vimeo_id}.webp`} alt="" loading={i ? 'lazy' : 'eager'} />
+          </div>
         </div>
       </div>
     </article>
   ))}
+  <Appel gauche="escalier" droite="salon" />
 </BaseLayout>
 
 <style>
-  .tete { padding-top: 14px; }
-  .tete .ligne { padding-bottom: .1em; }
-  .tete p { padding: 12px var(--marge) 32px; font-size: 20px; font-weight: 600; }
-  .prestation { padding: clamp(56px, 6vw, 96px) var(--marge) 0; }
-  .prestation:last-of-type { padding-bottom: clamp(72px, 9vw, 144px); }
-  .texte .titre { margin-bottom: 18px; }
-  .rangee { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(36px, 5vw, 88px); align-items: center; padding-left: 10px; }
-  .film { aspect-ratio: 16 / 9; }
-  .inverse .rangee { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .inverse .film { order: 1; }
+  .prestation { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(36px, 6vw, 110px); align-items: center; padding: clamp(90px, 10vw, 180px) var(--marge); overflow: clip; }
+  .inverse { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+  .inverse .cote { order: -1; }
+  .cote .tirage { aspect-ratio: 16 / 9; margin-left: 10px; rotate: 1.6deg; }
+  .inverse .cote .tirage { rotate: -1.6deg; }
   /* Le contenu vertical garde son vrai format */
-  #reseaux-sociaux .film { aspect-ratio: 9 / 16; width: min(100%, 320px); justify-self: center; }
-  .texte p { max-width: 52ch; }
-  .texte ul { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 18px 0 26px; font-weight: 650; }
-  .texte .bouton { margin: 0 0 5px 5px; }
+  #reseaux-sociaux .tirage { aspect-ratio: 9 / 16; width: min(100%, 370px); margin-inline: auto; rotate: -3deg; }
+  .texte .titre { margin-bottom: 26px; }
+  .texte p { max-width: 50ch; }
+  .sombre p { color: #c9c3b8; }
+  .texte ul { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 24px 0 32px; font-weight: 600; letter-spacing: -.03em; }
+  .texte .bouton { margin-left: 5px; }
   @media (max-width: 800px) {
-    .tete { padding-top: 36px; }
-    .rangee, .inverse .rangee { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
-    .inverse .film { order: 0; }
-    #reseaux-sociaux .film { width: 62%; justify-self: start; }
-    .texte { margin-left: -10px; }
+    .prestation, .inverse { grid-template-columns: minmax(0, 1fr); padding-block: 84px; }
+    .cote { order: -1; }
+    #reseaux-sociaux .tirage { width: 66%; }
   }
 </style>

@@ -1,0 +1,36 @@
+---
+// Grand écran de fin de page, qui se resserre pour découvrir le pied (voir scripts/mouvement.ts)
+interface Props { gauche?: string; droite?: string }
+const { gauche = 'bandage', droite = 'scene' } = Astro.props;
+---
+
+<section class="appel" data-ton="sombre">
+  <div class="ecran" id="ecran">
+    <img class="fond" src="/images/tirages/enfer.webp" alt="" width="1280" height="720" loading="lazy" />
+    <div class="mots">
+      <div class="tirage a1" data-flotte="30"><img src={`/images/tirages/${gauche}.webp`} alt="" width="800" height="450" loading="lazy" /></div>
+      <h2>Travaillons ensemble</h2>
+      <div class="tirage a2" data-flotte="40"><img src={`/images/tirages/${droite}.webp`} alt="" width="800" height="450" loading="lazy" /></div>
+    </div>
+    <a class="bouton carre" href="/contact">Demander un devis</a>
+  </div>
+</section>
+
+<style>
+  .appel { background: var(--relief5); }
+  .ecran { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; min-height: 112svh; padding: 90px var(--marge); overflow: clip; color: #fff; }
+  .fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mots { position: relative; }
+  .appel h2 { position: relative; font-size: clamp(52px, 11vw, 190px); font-weight: 600; letter-spacing: -.065em; line-height: .92; text-align: center; max-width: 7em; }
+  .appel .tirage { position: absolute; width: clamp(100px, 15vw, 240px); aspect-ratio: 1.5; }
+  .a1 { left: -12%; top: -34%; rotate: -9deg; }
+  .a2 { right: -13%; bottom: -30%; rotate: 8deg; z-index: 1; }
+  .appel .bouton { position: relative; font-size: 20px; }
+  @media (max-width: 800px) {
+    .appel h2 { font-size: 15.5vw; }
+    .appel .tirage { width: 34vw; }
+    .a1 { left: -2%; top: -62%; }
+    .a2 { right: -2%; bottom: -150px; }
+    .appel .bouton { margin-top: 110px; }
+  }
+</style>

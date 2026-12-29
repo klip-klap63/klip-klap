@@ -1,49 +1,49 @@
 ---
-import { logoActif } from '../config/logo';
+import { logoLigne } from '../config/logo';
 import { navigation, contact, reseaux, signature } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
-<footer class="brun">
-  <a class="grand-logo" href="/" aria-label="KLIP KLAP, accueil">
-    <img src={logoActif.fichier} width={logoActif.largeur} height={logoActif.hauteur} alt="" loading="lazy" />
-  </a>
-  <div class="colonnes">
-    <p>{signature}</p>
+<footer class="sombre" data-ton="sombre">
+  <div class="dedans" id="pied">
+    <div class="signe">
+      <a href="/" aria-label="KLIP KLAP, accueil"><img src={logoLigne.fichier} width={logoLigne.largeur} height={logoLigne.hauteur} alt="" loading="lazy" /></a>
+      <p>{signature}</p>
+    </div>
     <nav aria-labelledby="pied-nav">
-      <p class="intitule" id="pied-nav">Navigation</p>
+      <p class="point" id="pied-nav">Navigation</p>
       <ul>{navigation.slice(1).map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
     </nav>
     <div>
-      <p class="intitule" id="pied-reseaux">Réseaux</p>
+      <p class="point" id="pied-reseaux">Réseaux</p>
       <ul aria-labelledby="pied-reseaux">{reseaux.map((r) => <li><a href={r.href} target="_blank" rel="me noopener">{r.label}</a></li>)}</ul>
     </div>
     <div class="coordonnees">
-      <p class="intitule" id="pied-contact">Contact</p>
+      <p class="point" id="pied-contact">Contact</p>
       <ul aria-labelledby="pied-contact">
         <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
         <li><a href={contact.telephoneLien}>{contact.telephone}</a></li>
         <li>{contact.rue}<br />{contact.ville}</li>
       </ul>
     </div>
+    <p class="legal">&copy; {year} KLIP KLAP. Tous droits réservés. <a href="/mentions-legales">Mentions légales</a></p>
   </div>
-  <p class="legal">&copy; {year} KLIP KLAP. Tous droits réservés. <a href="/mentions-legales">Mentions légales</a></p>
 </footer>
 
 <style>
-  footer { padding: clamp(48px, 5vw, 72px) var(--marge) 28px; }
-  .grand-logo { display: block; width: 220px; }
-  .grand-logo img { width: 100%; height: auto; }
-  .colonnes { display: grid; grid-template-columns: 2fr 1fr 1fr 1.6fr; gap: 40px; padding-top: 40px; }
-  .colonnes > p { max-width: 32ch; }
-  .intitule { font-weight: 750; color: var(--face); margin-bottom: 6px; }
-  li a { display: inline-block; padding: 5px 0; }
-  .legal { padding-top: 48px; font-size: 16px; }
-  .legal a { margin-left: 16px; text-decoration: underline; text-underline-offset: 4px; }
-  @media (hover: hover) and (pointer: fine) { footer a:hover { color: var(--face); } }
+  footer { overflow: clip; }
+  .dedans { display: grid; grid-template-columns: 5fr 2fr 2fr 3fr; gap: 48px clamp(24px, 3vw, 56px); min-height: 52svh; padding: 48px var(--marge) 28px; }
+  .signe img { width: min(100%, 430px); height: auto; }
+  .signe p { margin-top: 22px; max-width: 30ch; }
+  .point { margin-bottom: 10px; font-size: 17px; }
+  li, .legal { color: #b9b3a8; }
+  li a { display: inline-block; padding: 4px 0; }
+  .legal { grid-column: 1 / -1; align-self: end; font-size: 15px; }
+  .legal a { margin-left: 16px; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  @media (hover: hover) and (pointer: fine) { li a:hover { color: #fff; } }
   @media (max-width: 800px) {
-    .colonnes { grid-template-columns: 1fr 1fr; gap: 36px 24px; }
-    .colonnes > p, .coordonnees { grid-column: 1 / -1; }
+    .dedans { grid-template-columns: 1fr 1fr; }
+    .signe, .coordonnees { grid-column: 1 / -1; }
     li a { padding: 9px 0; }
     .legal a { display: block; width: fit-content; margin: 8px 0 0; padding: 8px 0; }
   }

@@ -2,8 +2,6 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import EntetePapier from '../components/EntetePapier.astro';
-import PiedPapier from '../components/PiedPapier.astro';
 import { logoActif, variablesCss } from '../config/logo';
 // Mesure d'audience Vercel : sans cookie, donc sans bandeau de consentement
 import Analytics from '@vercel/analytics/astro';
@@ -12,15 +10,12 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
-  /** Direction « papier et tirages » (accueil) : grain, en-tête fixe, pied de page dévoilé. */
-  papier?: boolean;
 }
 
 const {
   title,
   description = 'KLIP KLAP — Production audiovisuelle : live multicam, drone DGAC, clips, corporate, réseaux sociaux.',
   ogImage = '/og-default.jpg',
-  papier = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -193,42 +188,8 @@ const website = {
     <slot name="head" />
     <Analytics />
   </head>
-  <body class:list={{ papier }}>
+  <body>
     <a href="#contenu" class="skip-link">Aller au contenu</a>
-    {!papier && <script is:inline define:vars={{ logo: logoActif.fichier }}>
-      // Logo d'ouverture : une fois par visite. Ignoré si « réduire les animations » est actif,
-      // et retiré quoi qu'il arrive si le logo tarde à charger.
-      (function () {
-        try {
-          if (sessionStorage.getItem('kk_ouverture') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          sessionStorage.setItem('kk_ouverture', '1');
-        } catch (_) { return; }
-        var o = document.createElement('div');
-        o.id = 'ouverture';
-        o.setAttribute('aria-hidden', 'true');
-        document.body.prepend(o);
-        function finir() {
-          o.classList.add('fini');
-          setTimeout(function () { o.remove(); }, 280);
-        }
-        var secours = setTimeout(finir, 2000);
-        fetch(logo).then(function (r) {
-          if (!r.ok) throw new Error(String(r.status));
-          return r.text();
-        }).then(function (svg) {
-          if (o.classList.contains('fini')) return;
-          clearTimeout(secours);
-          o.innerHTML = svg;
-          // Dans le fichier, les couches vont du fond vers la face : la face a le rang 0
-          var couches = o.querySelectorAll('path');
-          couches.forEach(function (p, i) { p.style.setProperty('--rang', couches.length - 1 - i); });
-          o.getBoundingClientRect();
-          o.classList.add('sorti');
-          setTimeout(function () { o.classList.add('rentre'); }, 1300);
-          setTimeout(finir, 1560);
-        }).catch(function () { clearTimeout(secours); finir(); });
-      })();
-    </script>}
     <script is:inline>
       // Vidéos Vimeo muettes. L'image d'attente reste visible tant que la lecture n'a pas réellement
       // commencé : ni écran noir, ni message d'erreur si Vimeo est bloqué ou indisponible.
@@ -259,41 +220,13 @@ const website = {
       })();
     </script>
 
-    {papier ? <EntetePapier /> : <Header />}
+    <Header />
     <main id="contenu" tabindex="-1">
       <slot />
     </main>
-    {papier ? <PiedPapier /> : <Footer />}
+    <Footer />
 
     <script is:inline>
-      // Affiche : chaque ligne [data-ajuste] est réglée pour remplir exactement la largeur de son bloc.
-      (function () {
-        var lignes = Array.from(document.querySelectorAll('[data-ajuste]'));
-        if (!lignes.length) return;
-        function ajuster() {
-          // On repart toujours de la taille CSS : une mesure faite trop tôt (onglet caché, largeur nulle)
-          // ne peut donc jamais laisser un titre bloqué à zéro.
-          lignes.forEach(function (l) { l.style.fontSize = ''; });
-          var tailles = lignes.map(function (l) {
-            var dispo = l.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(l).paddingLeft);
-            var r = document.createRange();
-            r.selectNodeContents(l);
-            var occupe = r.getBoundingClientRect().width;
-            return dispo > 0 && occupe > 0 ? parseFloat(getComputedStyle(l).fontSize) * dispo / occupe : 0;
-          });
-          lignes.forEach(function (l, i) { if (tailles[i]) l.style.fontSize = tailles[i] * 0.998 + 'px'; });
-        }
-        var largeur = 0;
-        function surTaille() {
-          var l = document.documentElement.clientWidth;
-          if (l !== largeur) { largeur = l; ajuster(); }
-        }
-        surTaille();
-        document.fonts.ready.then(ajuster);
-        addEventListener('resize', surTaille);
-        addEventListener('pageshow', ajuster);
-      })();
-
       // Une vidéo ne se charge qu'à l'approche de l'écran, jamais si « réduire les animations » est actif.
       (function () {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -307,5 +240,6 @@ const website = {
         document.querySelectorAll('[data-film]').forEach(function (el) { io.observe(el); });
       })();
     </script>
+    <script>import '../scripts/mouvement';</script>
   </body>
 </html>
