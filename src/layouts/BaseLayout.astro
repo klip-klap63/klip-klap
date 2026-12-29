@@ -223,8 +223,22 @@ const website = {
           } else if (d.event === 'timeupdate' || d.event === 'playProgress') {
             f.classList.add('joue');
             pret(f.parentElement);
+            sauter(f, d.data && d.data.seconds);
           }
         });
+        // data-saut="début,fin" (secondes) : passage de la vidéo à ne jamais montrer, à chaque tour de boucle.
+        // Le lecteur n'annonce sa position que 4 fois par seconde : le saut est donc programmé à l'avance.
+        function sauter(f, t) {
+          var s = f.parentElement.dataset.saut;
+          if (!s || typeof t !== 'number' || Date.now() - (f.saute || 0) < 500) return;
+          var de = Number(s.split(',')[0]), a = Number(s.split(',')[1]);
+          clearTimeout(f.minuterie);
+          if (t >= a || de - t > 1) return;
+          f.minuterie = setTimeout(function () {
+            f.saute = Date.now();
+            f.contentWindow.postMessage(JSON.stringify({ method: 'setCurrentTime', value: a }), origine);
+          }, Math.max(0, (de - t) * 1000));
+        }
         // Le petit K s'efface dès que la vidéo joue, ou au bout de 12 s si Vimeo ne répond pas
         function pret(cadre) {
           var k = cadre.querySelector('.attente');

@@ -58,6 +58,8 @@ export const services = [
 // Vidéo hero page d'accueil
 export const heroVideo = {
   vimeo_id: "1188800457",
+  // Passage en voiture qui clignote noir et blanc (de 2,3 à 3,6 s) : sauté
+  saut: "2.05,3.68",
   vimeo_embed: "https://player.vimeo.com/video/1188800457?background=1&autoplay=1&loop=1&muted=1&playlist=1188800457&dnt=1",
 }
 

@@ -55,7 +55,7 @@ const faqSchema = {
       <div class="logo mobile" set:html={logoMobile} />
       <div class="tirage t1" data-flotte="26"><img src="/images/tirages/foule.webp" alt="" width="800" height="450" /></div>
       <div class="tirage t0" data-flotte="12">
-        <div class="film" data-film={heroVideo.vimeo_embed} style={cadre(heroVideo.vimeo_id)}>
+        <div class="film" data-film={heroVideo.vimeo_embed} data-saut={heroVideo.saut} style={cadre(heroVideo.vimeo_id)}>
           <img src={`/images/posters/${heroVideo.vimeo_id}.webp`} alt="" width="1280" height="500" fetchpriority="high" />
         </div>
       </div>
