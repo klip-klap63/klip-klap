@@ -21,7 +21,7 @@ const {
 
 // Petit K affiché sur une vidéo pendant qu'elle charge : ses couches vont du fond vers la face
 let couche = 3;
-const petitK = readFileSync('public/logo/dore-doux/k.svg', 'utf8')
+const petitK = readFileSync('public/logo/dore-arrondi/k.svg', 'utf8')
   .replace(/ role="img"><title>.*?<\/title>/, '>')
   .replace(/<path /g, () => `<path style="--rang:${couche--}" `);
 

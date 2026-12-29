@@ -24,7 +24,7 @@ export const logos = {
   doreDoux: { fichier: '/logo/dore-doux/klipklap-face-dore-doux.svg', largeur: 1368, hauteur: 769, arrondi: 14, couleurs: dore },
 };
 
-export const logoActif = logos.doreDoux;
+export const logoActif = logos.doreArrondi;
 /** Le même logo sur une seule ligne, pour la grande ouverture de l'accueil. */
 export const logoLigne = { fichier: '/logo/dore-ligne/klipklap-face-dore-ligne.svg', largeur: 2753, hauteur: 412 };
 
