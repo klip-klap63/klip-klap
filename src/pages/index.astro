@@ -1,12 +1,31 @@
 ---
+import { readFileSync } from 'node:fs';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { logoActif, logoLigne } from '../config/logo';
 import { heroVideo, services } from '../data/services';
 import { projets, categories } from '../data/projets';
 import { faq } from '../data/faq';
-import { atouts, apropos, photo, cadre } from '../data/site';
+import { atouts, apropos, photo, cadre, contact } from '../data/site';
 
-// Un projet par rubrique ; le projet affiché est ensuite tiré au sort dans le navigateur
-const parDefaut = ['fc-chatel-rc-riorges-feminin', 'halleatoires-2-aftermovie', 'making-of-yavanti-episode-7', 'stjepan-scarabe'];
+// Le logo est écrit dans la page pour que ses couches d'ombre puissent sortir une à une.
+// Dans le fichier elles vont du fond vers la face : la face a le rang 0.
+function enCouches(fichier: string) {
+  let couche = 0;
+  return readFileSync(`public${fichier}`, 'utf8')
+    .replace('role="img"', 'aria-hidden="true"').replace(/<title>.*?<\/title>/, '')
+    .replace(/<path /g, () => `<path style="--rang:${5 - couche++}" `);
+}
+const logoLarge = enCouches(logoLigne.fichier);
+const logoMobile = enCouches(logoActif.fichier);
+
+// Deuxième tirage de chaque prestation (le premier est l'image de sa vidéo)
+const tirages: Record<string, string> = { 'live-multicam': 'raw-live', 'reseaux-sociaux': 'halle', drone: 'toits', corporate: 'escalier', clips: 'scene' };
+
+// Deux projets par rubrique ; ils sont ensuite tirés au sort dans le navigateur
+const parDefaut = [
+  'fc-chatel-rc-riorges-feminin', 'halleatoires-2-aftermovie', 'making-of-yavanti-episode-7', 'stjepan-scarabe',
+  'raw-real-6-cleon', 'riom-forme-pub-verticale', 'residence-plaisance', 'malaka-tino',
+];
 const selection = parDefaut.map((slug) => projets.find((p) => p.slug === slug)!);
 const label = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 const tirage = projets.map(({ slug, titre, categorie, thumbnail }) => ({ slug, titre, categorie, thumbnail }));
@@ -24,86 +43,86 @@ const faqSchema = {
 ---
 
 <BaseLayout
+  papier
   title="Vidéaste Clermont-Ferrand — Live, drone, clips | KLIP KLAP"
   description="Vidéaste à Clermont-Ferrand et en Auvergne : captation live multicam, prises de vue drone DGAC, clips musicaux et films corporate. Devis rapide."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(faqSchema)}></script>
-  <section class="ouverture">
-    <h1>
-      <span class="ligne" data-ajuste>Production</span>
-      <span class="film bloc" data-film={heroVideo.vimeo_embed} style={cadre(heroVideo.vimeo_id)}>
-        <img src={`/images/posters/${heroVideo.vimeo_id}.webp`} alt="" width="1280" height="500" fetchpriority="high" />
-      </span>
-      <span class="ligne" data-ajuste>audiovisuelle</span>
-      <span class="sr-only"> — KLIP KLAP</span>
-    </h1>
-    <div class="pied jaune">
-      <p>Live multicam — Drone — Clips — Corporate</p>
-      <div class="actions">
-        <a class="bouton" href="/contact">Prendre contact</a>
-        <a class="bouton second" href="/services">Prestations</a>
+
+  <section class="ouverture" data-ton="clair">
+    <div class="scene">
+      <div class="logo large" set:html={logoLarge} />
+      <div class="logo mobile" set:html={logoMobile} />
+      <div class="tirage t1" data-flotte="26"><img src="/images/tirages/foule.webp" alt="" width="800" height="450" /></div>
+      <div class="tirage t0" data-flotte="12">
+        <div class="film" data-film={heroVideo.vimeo_embed} style={cadre(heroVideo.vimeo_id)}>
+          <img src={`/images/posters/${heroVideo.vimeo_id}.webp`} alt="" width="1280" height="500" fetchpriority="high" />
+        </div>
       </div>
+      <div class="tirage t2" data-flotte="34"><img src="/images/tirages/salon.webp" alt="" width="800" height="450" /></div>
+    </div>
+    <div class="bas">
+      <div>
+        <h1>Production audiovisuelle<span class="sr-only"> — KLIP KLAP</span></h1>
+        <p>Live multicam — Drone — Clips — Corporate</p>
+      </div>
+      <p class="lieu">{contact.ville.replace(/^\d+ /, '')}<i aria-hidden="true"></i><a href="#apropos">Défiler <span aria-hidden="true">↓</span></a></p>
     </div>
   </section>
 
-  <section class="prestations blanc">
-    <h2 class="titre">Mes prestations</h2>
-    <div class="vitrine bloc" aria-hidden="true">
-      {services.map((s, i) => <img class:list={{ vu: i === 0 }} src={`/images/posters/${s.vimeo_id}.webp`} alt="" loading="lazy" />)}
+  <section class="apropos sombre" id="apropos" data-ton="sombre">
+    <p class="intro">{apropos[0]}</p>
+    <div class="cartouche"><h2 class="point">KLIP KLAP</h2></div>
+    <div class="portrait">
+      <div class="tirage" data-flotte="10"><img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" /></div>
     </div>
-    <div class="liste">
-      <ul>
-        {services.map((s) => (
-          <li>
-            <a href={`/services#${s.id}`}>
-              <h3>{s.titre}</h3>
-              <img src={`/images/posters/${s.vimeo_id}.webp`} alt="" width="96" height="64" loading="lazy" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <a class="bouton" href="/services">Voir toutes les prestations</a>
+    <div class="texte">
+      {apropos.slice(1).map((t) => <p>{t}</p>)}
+      <dl>{atouts.map((a) => <div><dt>{a.valeur}</dt><dd>{a.label}</dd></div>)}</dl>
+      <a class="bouton carre" href="/contact">Travaillons ensemble</a>
     </div>
-    <dl>{atouts.map((a) => <div><dt>{a.valeur}</dt><dd>{a.label}</dd></div>)}</dl>
   </section>
 
-  <section class="bobine blanc" aria-labelledby="t-projets">
-    <div class="bobine-titre">
-      <h2 class="titre" id="t-projets">Projets</h2>
-      <p>Sélection</p>
-      <div class="fleches">
-        <button class="bouton" type="button" data-sens="-1" aria-label="Projet précédent"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.5" /></svg></button>
-        <button class="bouton" type="button" data-sens="1" aria-label="Projet suivant"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" /></svg></button>
-      </div>
-    </div>
-    <ul id="bobine" tabindex="0" aria-label="Projets, défilement horizontal">
-      {selection.map((p) => (
-        <li class:list={{ vertical: p.categorie === 'reseaux-sociaux' }}>
-          <a href={`/projets/${p.slug}`} data-categorie={p.categorie}>
-            <span class="bloc"><img src={p.thumbnail} alt={p.titre} width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='/images/thumb-fallback.jpg'" /></span>
-            <h3>{p.titre}</h3>
-            <p>{label(p.categorie)}</p>
+  <section class="prestations" data-ton="clair">
+    <div class="cartouche"><h2 class="point">Mes prestations</h2></div>
+    <ul>
+      {services.map((s, i) => (
+        <li class:list={{ actif: i === 0 }}>
+          <a href={`/services#${s.id}`}>
+            <span class="tirage g" aria-hidden="true"><img class:list={{ haut: s.id === 'reseaux-sociaux' }} src={`/images/posters/${s.vimeo_id}.webp`} alt="" loading="lazy" /></span>
+            <h3>{s.titre.split(/ (?=&)/).map((t, k) => <>{k > 0 && ' '}<span>{t}</span></>)}</h3>
+            <span class="tirage d" aria-hidden="true"><img class:list={{ haut: s.id === 'reseaux-sociaux' }} src={`/images/tirages/${tirages[s.id]}.webp`} alt="" loading="lazy" /></span>
           </a>
         </li>
       ))}
-      <li class="fin"><a class="bouton" href="/projets">Voir tous les projets</a></li>
     </ul>
+    <a class="bouton carre" href="/services">Voir toutes les prestations</a>
   </section>
 
-  <section class="apropos blanc">
-    <img class="bloc" src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" />
-    <div>
-      <h2 class="sr-only">KLIP KLAP</h2>
-      {apropos.map((t, i) => <p class:list={{ intro: i === 0 }}>{t}</p>)}
-      <a class="bouton" href="/contact">Travaillons ensemble</a>
+  <section class="projets sombre" data-ton="sombre" aria-labelledby="t-projets">
+    <div class="fixe">
+      <div class="cartouche"><p class="point">Sélection</p></div>
+      <h2 id="t-projets">Projets</h2>
+      <ul id="bande">
+        {selection.map((p) => (
+          <li class:list={{ vertical: p.categorie === 'reseaux-sociaux' }}>
+            <a href={`/projets/${p.slug}`} data-categorie={p.categorie}>
+              <span class="tirage"><img src={p.thumbnail} alt={p.titre} width="1280" height="720" loading="lazy" onerror="this.onerror=null;this.src='/images/thumb-fallback.jpg'" /></span>
+              <h3>{p.titre}</h3>
+              <p>{label(p.categorie)}</p>
+            </a>
+          </li>
+        ))}
+        <li class="fin"><a class="bouton carre" href="/projets">Voir tous les projets</a></li>
+      </ul>
     </div>
   </section>
 
-  <section class="faq blanc" id="faq">
+  <section class="faq" id="faq" data-ton="clair">
     <div class="faq-titre">
-      <h2 class="titre">Questions fréquentes</h2>
+      <h2 class="point">Questions fréquentes</h2>
+      <div class="tirage" data-flotte="10"><img src="/images/tirages/soir.webp" alt="" width="800" height="450" loading="lazy" /></div>
       <p>Avant de se lancer</p>
-      <a class="bouton" href="/contact">Demander un devis</a>
     </div>
     <div>
       {faq.map((f) => (
@@ -115,128 +134,294 @@ const faqSchema = {
     </div>
   </section>
 
+  <section class="appel" data-ton="sombre">
+    <div class="ecran" id="ecran">
+      <img class="fond" src="/images/tirages/enfer.webp" alt="" width="1280" height="720" loading="lazy" />
+      <div class="mots">
+        <div class="tirage a1" data-flotte="30"><img src="/images/tirages/bandage.webp" alt="" width="800" height="450" loading="lazy" /></div>
+        <h2>Travaillons ensemble</h2>
+        <div class="tirage a2" data-flotte="40"><img src="/images/tirages/scene.webp" alt="" width="800" height="450" loading="lazy" /></div>
+      </div>
+      <a class="bouton carre" href="/contact">Demander un devis</a>
+    </div>
+  </section>
+
   <script is:inline define:vars={{ tirage }}>
+    // L'accueil a sa propre ouverture : pas de second chargement en passant aux autres pages
+    try { sessionStorage.setItem('kk_ouverture', '1'); } catch (_) {}
+
+    // Tirage au sort de deux projets différents par rubrique, à chaque chargement de la page
     (function () {
-      // Tirage au sort d'un projet par rubrique, à chaque chargement de la page
-      document.querySelectorAll('#bobine [data-categorie]').forEach(function (a) {
-        var choix = tirage.filter(function (p) { return p.categorie === a.dataset.categorie; });
+      var pris = {};
+      document.querySelectorAll('#bande [data-categorie]').forEach(function (a) {
+        var choix = tirage.filter(function (p) { return p.categorie === a.dataset.categorie && !pris[p.slug]; });
         var p = choix[Math.floor(Math.random() * choix.length)];
         if (!p) return;
+        pris[p.slug] = true;
         a.href = '/projets/' + p.slug;
         var img = a.querySelector('img');
         img.src = p.thumbnail;
         img.alt = p.titre;
         a.querySelector('h3').textContent = p.titre;
       });
-
-      var bobine = document.getElementById('bobine');
-      var fleches = document.querySelectorAll('.fleches button');
-      function etat() {
-        fleches[0].disabled = bobine.scrollLeft < 8;
-        fleches[1].disabled = bobine.scrollLeft > bobine.scrollWidth - bobine.clientWidth - 8;
-      }
-      fleches.forEach(function (b) {
-        b.addEventListener('click', function () {
-          var sens = Number(b.dataset.sens);
-          var debut = bobine.getBoundingClientRect().left + parseFloat(getComputedStyle(bobine).paddingLeft);
-          var ecarts = Array.from(bobine.children).map(function (li) { return li.getBoundingClientRect().left - debut; });
-          var cible = sens > 0
-            ? ecarts.find(function (x) { return x > 8; })
-            : ecarts.filter(function (x) { return x < -8; }).pop();
-          bobine.scrollBy({ left: cible === undefined ? sens * bobine.clientWidth : cible,
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-        });
-      });
-      bobine.addEventListener('scroll', etat, { passive: true });
-      addEventListener('resize', etat);
-      etat();
-
-      // Le cadre montre l'image de la prestation pointée ; au repos, le live
-      var images = document.querySelectorAll('.vitrine img');
-      document.querySelectorAll('.liste li a').forEach(function (a, i) {
-        function montrer() { images.forEach(function (x, j) { x.classList.toggle('vu', i === j); }); }
-        a.addEventListener('pointerenter', montrer);
-        a.addEventListener('focus', montrer);
-      });
     })();
+  </script>
+
+  <script>
+    import Lenis from 'lenis';
+
+    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fin = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const $ = <T extends HTMLElement>(s: string) => Array.from(document.querySelectorAll<T>(s));
+    const borne = (v: number) => Math.min(1, Math.max(0, v));
+
+    // Prestations : celle qui passe au milieu de l'écran s'allume ; la souris ou le clavier priment.
+    const lignes = $('.prestations li');
+    const allumer = (li: HTMLElement) => lignes.forEach((x) => x.classList.toggle('actif', x === li));
+    let pointee = false, px = -1, py = -1, yPointee = 0;
+    // Seul un vrai mouvement compte : une souris immobile pendant le défilement ne bloque rien
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || (e.clientX === px && e.clientY === py)) return;
+      px = e.clientX; py = e.clientY;
+      const li = (e.target as Element).closest<HTMLElement>('.prestations li a')?.closest('li');
+      pointee = !!li; yPointee = scrollY;
+      if (li) allumer(li);
+    }, { passive: true });
+    lignes.forEach((li) => li.addEventListener('focusin', () => allumer(li)));
+    function milieu() {
+      // Dès que la page défile vraiment, c'est de nouveau le milieu de l'écran qui décide
+      if (pointee && Math.abs(scrollY - yPointee) < 40) return;
+      pointee = false;
+      const y = innerHeight * 0.46;
+      let mieux = lignes[0], ecart = Infinity;
+      for (const li of lignes) {
+        const r = li.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - y);
+        if (d < ecart) { ecart = d; mieux = li; }
+      }
+      if (!mieux.classList.contains('actif')) allumer(mieux);
+    }
+
+    if (calme) {
+      addEventListener('scroll', milieu, { passive: true });
+      milieu();
+    } else {
+      document.documentElement.classList.add('defile');
+      const lenis = new Lenis({ lerp: 0.1, anchors: true });
+
+      // Projets : la section reste en place pendant que les tirages traversent l'écran.
+      const section = $('.projets')[0], bande = $('#bande')[0];
+      let course = 0;
+      const depart = () => innerWidth * 0.62;
+      function mesurer() {
+        course = bande.scrollWidth + depart() - innerWidth;
+        section.style.height = `${course + innerHeight}px`;
+      }
+      new ResizeObserver(mesurer).observe(bande);
+      addEventListener('resize', mesurer);
+      mesurer();
+      // Au clavier, on amène le tirage ciblé au milieu de l'écran
+      bande.addEventListener('focusin', (e) => {
+        const cible = e.target as HTMLElement;
+        if (!cible.matches(':focus-visible')) return;
+        const li = cible.closest('li')!;
+        const x = borne((depart() + li.offsetLeft + li.offsetWidth / 2 - innerWidth / 2) / course) * course;
+        lenis.scrollTo(section.offsetTop + x, { immediate: true, force: true });
+      });
+
+      // Tirages : ils suivent légèrement la souris et le défilement, chacun à sa profondeur.
+      const flottants = $('[data-flotte]').map((el) => ({ el, k: Number(el.dataset.flotte), vu: false }));
+      const io = new IntersectionObserver((es) => es.forEach((e) => { flottants.find((f) => f.el === e.target)!.vu = e.isIntersecting; }), { rootMargin: '120px' });
+      flottants.forEach((f) => io.observe(f.el));
+      let sx = 0, sy = 0, x = 0, y = 0;
+      if (fin) addEventListener('pointermove', (e) => { sx = e.clientX / innerWidth - 0.5; sy = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+      const ecran = $('#ecran')[0], pied = document.getElementById('pied')!;
+      let dernier = -1;
+      function image(t: number) {
+        lenis.raf(t);
+        x += (sx - x) * 0.07; y += (sy - y) * 0.07;
+        for (const f of flottants) {
+          if (!f.vu) continue;
+          const r = f.el.parentElement!.getBoundingClientRect();
+          const p = (r.top + r.height / 2) / innerHeight - 0.5;
+          f.el.style.translate = `${(x * f.k).toFixed(2)}px ${(y * f.k + Math.max(-1, Math.min(1, p)) * f.k * 1.6).toFixed(2)}px`;
+        }
+        if (scrollY !== dernier) {
+          dernier = scrollY;
+          milieu();
+          const avance = Math.min(course, Math.max(0, -section.getBoundingClientRect().top));
+          bande.style.transform = `translate3d(${(depart() - avance).toFixed(1)}px,0,0)`;
+          // Fin de page : l'écran se resserre et découvre le pied
+          const h = pied.offsetHeight, q = borne(1 - (pied.parentElement!.getBoundingClientRect().bottom - innerHeight) / h);
+          ecran.style.clipPath = `inset(0 ${(q * 1.4).toFixed(3)}vw 0 round ${(q * 22).toFixed(1)}px)`;
+          pied.style.transform = `translateY(${((q - 1) * 34).toFixed(2)}%)`;
+          pied.style.opacity = String(0.25 + q * 0.75);
+        }
+        requestAnimationFrame(image);
+      }
+      addEventListener('resize', () => { dernier = -1; });
+      requestAnimationFrame(image);
+    }
   </script>
 </BaseLayout>
 
+<style is:global>
+  /* ── Direction « papier et tirages » ── */
+  .papier { --papier: #fafaf8; word-spacing: .06em; background: var(--papier); font-size: 16px; }
+  html:has(.papier) { scroll-behavior: auto; scrollbar-color: var(--relief5) var(--papier); }
+  /* Grain : une seule texture posée sur toute la page, images comprises */
+  .papier::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: url('/images/grain.webp') 0 0 / 220px; }
+  .papier .sombre { background: var(--relief5); color: #fff; }
+  .papier .sombre :focus-visible { outline-color: #fff; }
+
+  /* Petit carré jaune en tête de rubrique */
+  .papier .point { display: flex; align-items: center; gap: 12px; font-size: clamp(20px, 1.6vw, 24px); font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
+  .papier .point::before { content: ''; flex: none; width: .72em; height: .72em; border-radius: 3px; background: var(--face); box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief3), -3px 3px 0 var(--relief5); }
+  .papier .sombre .point::before, .papier footer .point::before { box-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief2), -3px 3px 0 var(--relief3); }
+  .papier .cartouche { padding-top: 26px; border-top: 1px solid rgb(30 22 8 / .14); }
+  .papier .sombre .cartouche { border-color: rgb(255 255 255 / .16); }
+
+  .papier .bouton.carre { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; font-weight: 650; letter-spacing: -.03em; border-radius: 7px; }
+  .papier .bouton.carre::before { content: ''; width: 18px; height: 18px; border-radius: 4px; background: var(--relief5); transition: border-radius 200ms var(--ease-out), scale 200ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .papier .bouton.carre:hover::before { border-radius: 9px; scale: .72; } }
+
+  /* Tirage photo : posé de travers, avec la tranche en couches du logo */
+  .papier .tirage { display: block; border-radius: 6px; box-shadow: var(--extrusion-xs), -14px 26px 40px rgb(30 22 8 / .22); }
+  .papier .tirage > * { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+</style>
+
 <style>
-  .ouverture h1 { display: flex; flex-direction: column; padding-top: 14px; }
-  .ouverture .ligne:first-child { padding-bottom: .09em; }
-  .ouverture .ligne:nth-child(3) { padding-top: calc(.12em + 20px); }
-  /* L'écran entre par la droite et montre sa tranche, comme les lettres du logo */
-  .ouverture .film { box-shadow: var(--extrusion-m); border-radius: calc(var(--arrondi) * 1.6) 0 0 calc(var(--arrondi) * 1.6); height: clamp(150px, calc(100svh - 35vw - 250px), 46svh); margin-left: calc(var(--marge) + 26px); }
-  .second { background: var(--relief5); color: var(--face); }
+  section { position: relative; }
 
-  .prestations { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px clamp(40px, 6vw, 110px); padding: clamp(72px, 8vw, 128px) var(--marge); }
-  .prestations .titre { grid-column: 1 / -1; }
-  .vitrine { position: relative; overflow: hidden; margin-left: 10px; min-height: 300px; background: var(--relief5); }
-  .vitrine img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 180ms ease; }
-  .vitrine .vu { opacity: 1; }
-  .liste li { border-bottom: 1px solid var(--relief5); }
-  .liste li:first-child { border-top: 1px solid var(--relief5); }
-  .liste li a { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; }
-  .liste li img { display: none; }
-  .liste h3 { font-size: clamp(20px, 1.9vw, 28px); font-weight: 650; letter-spacing: -.02em; line-height: 1.15; }
-  .liste .bouton { margin: 32px 0 5px 5px; }
-  dl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 36px; }
-  dl div { display: flex; gap: 8px; }
-  dt { font-weight: 800; }
+  /* ── Ouverture ── */
+  .ouverture { display: flex; flex-direction: column; min-height: 100svh; padding: 84px var(--marge) 24px; overflow: clip; }
+  .scene { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .logo { width: min(80vw, 150svh); }
+  .mobile { display: none; }
+  .logo :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .t0 { width: min(43vw, 74svh); aspect-ratio: 1.62; margin-top: calc(min(80vw, 150svh) * -.026); rotate: .8deg; z-index: 2; }
+  .t1, .t2 { position: absolute; aspect-ratio: 1.5; }
+  .t1 { width: min(17vw, 30svh); left: 7%; top: 53%; rotate: -8deg; }
+  .t2 { width: min(18vw, 31svh); right: 8.5%; top: 58%; rotate: 7deg; z-index: 3; }
+  .bas { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; font-weight: 600; letter-spacing: -.03em; line-height: 1.25; }
+  .bas h1 { font-weight: 600; }
+  .lieu { display: flex; align-items: center; gap: 22px; white-space: nowrap; }
+  .lieu i { width: 1px; height: 14px; background: currentColor; }
+  .lieu a { padding: 8px 0; margin: -8px 0; }
 
-  .bobine { padding: 0 0 clamp(72px, 8vw, 128px); }
-  .bobine-titre { display: flex; align-items: baseline; gap: 16px; padding: 0 var(--marge) 32px; }
-  .bobine-titre p { font-size: 18px; }
-  .fleches { display: flex; gap: 14px; margin-left: auto; align-self: center; }
-  .fleches .bouton { padding: 11px; }
-  .fleches .bouton:disabled { background: var(--relief1); }
-  .bobine ul { display: flex; gap: clamp(28px, 3vw, 48px); overflow-x: auto; padding: 0 var(--marge) 24px calc(var(--marge) + 10px); scroll-snap-type: x proximity; scroll-padding-left: calc(var(--marge) + 10px); scrollbar-width: none; }
-  .bobine ul:focus-visible { outline-offset: -4px; }
-  .bobine li { --h: clamp(200px, 22vw, 380px); flex: 0 0 calc(var(--h) * 1.7778); scroll-snap-align: start; }
-  .bobine .vertical { flex-basis: calc(var(--h) * .5625); min-width: 0; }
-  .bobine li .bloc { display: block; margin-bottom: 26px; }
-  .bobine li img { width: 100%; height: var(--h); object-fit: cover; }
-  .bobine h3 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-  .bobine li p { color: var(--relief3); }
-  .bobine .fin { flex-basis: auto; align-self: center; padding: 0 clamp(24px, 8vw, 120px); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* La face est là, puis chaque couche d'ombre sort derrière elle ; les tirages tombent ensuite */
+    .logo :global(path) { animation: couche 520ms var(--ease-out) backwards; animation-delay: calc(120ms + var(--rang) * 95ms); }
+    .t0, .t1, .t2 { animation: pose 700ms var(--ease-out) backwards 560ms; }
+    .t1 { animation-delay: 680ms; }
+    .t2 { animation-delay: 760ms; }
+    .bas { animation: pose 500ms var(--ease-out) backwards 900ms; }
+  }
+  @keyframes couche { from { opacity: 0; } }
+  @keyframes pose { from { opacity: 0; transform: translateY(70px) scale(.95); } }
 
-  .apropos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 110px); padding: 0 var(--marge) clamp(72px, 8vw, 128px); align-items: center; }
-  .apropos img { width: calc(100% - 10px); height: auto; aspect-ratio: 1; margin-left: 10px; object-fit: cover; object-position: 48% 50%; }
-  .apropos p { max-width: 64ch; margin-bottom: 18px; }
-  .apropos .intro { font-size: clamp(19px, 1.5vw, 22px); font-weight: 600; letter-spacing: -.01em; line-height: 1.4; margin-bottom: 22px; }
-  .apropos .bouton { margin: 14px 0 5px 5px; }
+  /* ── À propos ── */
+  .apropos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 90px); padding: 30px var(--marge) clamp(90px, 10vw, 170px); }
+  .intro { max-width: 27em; margin-bottom: clamp(60px, 7vw, 110px); font-size: clamp(21px, 2.1vw, 33px); font-weight: 550; letter-spacing: -.045em; line-height: 1.12; grid-column: 1 / -1; }
+  .apropos .cartouche { grid-column: 1 / -1; margin-bottom: 36px; }
+  .portrait .tirage { position: sticky; top: 110px; width: min(100%, 400px); aspect-ratio: 1.24; rotate: -2deg; margin-left: 6px; }
+  .apropos .tirage { box-shadow: var(--extrusion-xs), 0 0 70px rgb(245 200 0 / .1); }
+  .portrait img { object-position: 48% 50%; }
+  .texte p { max-width: 54ch; margin-bottom: 28px; color: #c9c3b8; }
+  .texte dl { display: flex; flex-wrap: wrap; gap: 20px 44px; margin: 44px 0; }
+  dt { font-size: 24px; font-weight: 650; letter-spacing: -.04em; line-height: 1.1; color: var(--face); }
+  dd { letter-spacing: -.02em; }
 
-  .faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 110px); padding: 0 var(--marge) clamp(80px, 9vw, 144px); }
-  .faq-titre { position: sticky; top: 40px; align-self: start; }
-  .faq-titre p { font-size: 18px; margin: 10px 0 24px; }
-  .faq-titre .bouton { margin-left: 5px; }
-  details { border-bottom: 1px solid var(--relief5); }
-  summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 4px 20px 0; font-size: 18px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
-  details p { max-width: 66ch; padding: 0 40px 28px 0; }
-  /* Petit bouton en relief : enfoncé quand la réponse est ouverte */
-  i { flex: none; width: 14px; height: 14px; border-radius: calc(var(--arrondi) * .28); background: var(--face); box-shadow: var(--extrusion-xs); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+  /* ── Prestations ── */
+  .prestations { display: flex; flex-direction: column; align-items: center; padding: 0 var(--marge) clamp(90px, 9vw, 150px); }
+  .prestations .cartouche { align-self: stretch; border: 0; margin-bottom: clamp(70px, 8vw, 130px); }
+  .prestations ul { width: 100%; margin-bottom: 70px; }
+  .prestations li a { position: relative; display: block; width: fit-content; margin: auto; padding: .06em 0; font-size: clamp(38px, 6.4vw, 108px); text-align: center; }
+  .prestations h3 span { display: block; }
+  .prestations h3 { position: relative; z-index: 1; white-space: nowrap; font-weight: 600; letter-spacing: -.06em; line-height: .98; transition: color 160ms ease; }
+  /* La prestation allumée prend la face et la tranche du logo */
+  .actif h3 { color: var(--face); text-shadow: -1px 1px 0 var(--relief1), -2px 2px 0 var(--relief2), -3px 3px 0 var(--relief3), -4px 4px 0 var(--relief4), -5px 5px 0 var(--relief5); }
+  .prestations .tirage { position: absolute; top: 50%; width: clamp(110px, 13.5vw, 220px); aspect-ratio: 1.5; opacity: 0; scale: .9; transition: opacity 180ms var(--ease-out), scale 320ms var(--ease-out), rotate 320ms var(--ease-out); pointer-events: none; }
+  .prestations .g { right: calc(100% + 26px); translate: 0 -50%; rotate: 0deg; }
+  .prestations .d { left: calc(100% + 26px); translate: 0 -46%; rotate: 0deg; }
+  .prestations .tirage:has(.haut) { width: clamp(80px, 8.6vw, 140px); aspect-ratio: .7; }
+  .actif .tirage { opacity: 1; scale: 1; }
+  .actif .g { rotate: -7deg; }
+  .actif .d { rotate: 5deg; }
+
+  /* ── Projets : les tirages traversent le grand titre ── */
+  .fixe { position: relative; padding: 0 var(--marge) 80px; overflow: clip; }
+  .fixe .cartouche { border: 0; }
+  .projets h2 { font-size: clamp(90px, 24vw, 460px); font-weight: 600; letter-spacing: -.075em; line-height: .9; text-align: center; margin-left: -.06em; }
+  #bande { display: flex; align-items: center; gap: clamp(34px, 4.6vw, 84px); overflow-x: auto; padding: 40px 0; }
+  :global(.defile) .fixe { position: sticky; top: 0; height: 100svh; }
+  :global(.defile) .projets h2 { position: absolute; inset: 50% 0 auto; translate: 0 -54%; }
+  :global(.defile) #bande { position: absolute; left: 0; top: 50%; translate: 0 -50%; width: max-content; padding: 0 var(--marge) 0 0; overflow: visible; will-change: transform; }
+  #bande li { --h: clamp(200px, min(25vw, 46svh), 460px); flex: none; width: calc(var(--h) * 1.62); }
+  #bande .vertical { width: calc(var(--h) * .78); }
+  #bande .tirage { height: var(--h); overflow: hidden; box-shadow: var(--extrusion-s), -14px 30px 60px rgb(0 0 0 / .5); transition: rotate 300ms var(--ease-out), scale 300ms var(--ease-out); }
+  #bande .vertical .tirage { height: calc(var(--h) * 1.24); }
+  #bande .vertical img { scale: 1.05; }
+  #bande li:nth-child(odd) .tirage { rotate: -3deg; }
+  #bande li:nth-child(even) .tirage { rotate: 2.4deg; }
+  #bande li:nth-child(3n) { margin-top: -6svh; }
+  #bande li:nth-child(4n) { margin-top: 7svh; }
+  #bande h3 { margin-top: 28px; font-weight: 650; letter-spacing: -.03em; line-height: 1.15; }
+  #bande p { color: var(--face); }
+  #bande h3, #bande p { width: fit-content; max-width: 100%; background: var(--relief5); box-shadow: 0 0 0 6px var(--relief5); }
+  #bande .fin { width: auto; margin: 0 clamp(20px, 6vw, 120px); }
+  :global(.defile) #bande .fin { margin-top: 62svh; }
+
+  /* ── FAQ ── */
+  .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(40px, 5vw, 90px); padding: clamp(80px, 9vw, 150px) var(--marge); }
+  .faq-titre { position: sticky; top: 90px; align-self: start; }
+  .faq-titre .tirage { width: min(100%, 350px); aspect-ratio: 1.5; margin: 40px 0 34px 6px; rotate: -2deg; }
+  .faq-titre p { font-weight: 550; letter-spacing: -.02em; }
+  details { border-bottom: 1px solid rgb(30 22 8 / .16); }
+  details:first-child { border-top: 1px solid rgb(30 22 8 / .16); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 4px 24px 0; font-size: clamp(19px, 1.65vw, 25px); font-weight: 600; letter-spacing: -.045em; line-height: 1.15; }
+  details p { max-width: 64ch; padding: 0 40px 30px 0; }
+  summary i { flex: none; width: 15px; height: 15px; border-radius: 3px; background: var(--face); box-shadow: var(--extrusion-xs); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
   details[open] i { transform: translate(-4px, 4px); box-shadow: -1px 1px 0 var(--relief5); }
 
+  /* ── Appel final ── */
+  .appel { background: var(--relief5); }
+  .ecran { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; min-height: 112svh; padding: 90px var(--marge); overflow: clip; color: #fff; }
+  .fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mots { position: relative; }
+  .appel h2 { position: relative; font-size: clamp(52px, 11vw, 190px); font-weight: 600; letter-spacing: -.065em; line-height: .92; text-align: center; max-width: 7em; }
+  .appel .tirage { position: absolute; width: clamp(100px, 15vw, 240px); aspect-ratio: 1.5; }
+  .a1 { left: -12%; top: -34%; rotate: -9deg; }
+  .a2 { right: -13%; bottom: -30%; rotate: 8deg; z-index: 1; }
+  .appel .bouton { position: relative; font-size: 20px; }
+
   @media (hover: hover) and (pointer: fine) {
-    .liste li a:hover h3 { text-decoration: underline; text-decoration-color: var(--face); text-decoration-thickness: 5px; text-underline-offset: 6px; }
+    #bande a:hover .tirage { rotate: 0deg; scale: 1.03; }
     summary:hover { color: var(--relief3); }
+    .lieu a:hover { text-decoration: underline; text-underline-offset: 4px; }
   }
   @media (max-width: 800px) {
-    .ouverture h1 { padding-top: 36px; }
-    .ouverture .film { box-shadow: var(--extrusion-s); height: 40svh; margin-left: calc(var(--marge) + 10px); }
-    .ouverture .ligne:nth-child(3) { padding-top: calc(.12em + 14px); }
-    .prestations { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .vitrine { display: none; }
-    .liste li a { padding: 12px 0; }
-    .liste li img { display: block; width: 96px; height: 64px; object-fit: cover; border-radius: calc(var(--arrondi) * .6); }
-    .bobine li:not(.vertical, .fin) { flex-basis: 78vw; }
-    .bobine li { --h: 214px; }
-    .bobine h3 { font-size: 16px; }
-    .fleches { display: none; }
+    .ouverture { padding-top: 78px; }
+    .large { display: none; }
+    .mobile { display: block; width: min(94%, 52svh); }
+    .t0 { width: 78%; aspect-ratio: 1.45; margin-top: -26px; }
+    .t1 { width: 34%; left: -2%; top: auto; bottom: 14%; z-index: 3; }
+    .t2 { width: 36%; right: -2%; top: auto; bottom: 8%; }
+    .bas { flex-direction: column; align-items: flex-start; gap: 16px; }
     .apropos, .faq { grid-template-columns: minmax(0, 1fr); }
-    .apropos img { width: calc(100% - 10px); height: auto; margin-left: 10px; }
-    .faq-titre { position: static; }
+    .portrait { margin-bottom: 40px; }
+    .portrait .tirage, .faq-titre, .faq-titre .tirage { position: static; }
+    .prestations li a { padding: .16em 0; }
+    .prestations .tirage { width: 25vw; }
+    .prestations .tirage:has(.haut) { width: 17vw; }
+    .prestations .g { right: auto; left: calc(50% - 47vw); translate: 0 -108%; }
+    .prestations .d { left: auto; right: calc(50% - 47vw); translate: 0 14%; }
+    .projets h2 { font-size: 27vw; }
+    .appel h2 { font-size: 15.5vw; }
+    .appel .tirage { width: 34vw; }
+    .a1 { left: -2%; top: -62%; }
+    .a2 { right: -2%; bottom: -150px; }
+    .appel .bouton { margin-top: 110px; }
     details p { padding-right: 0; }
   }
 </style>

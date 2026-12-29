@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import EntetePapier from '../components/EntetePapier.astro';
+import PiedPapier from '../components/PiedPapier.astro';
 import { logoActif, variablesCss } from '../config/logo';
 // Mesure d'audience Vercel : sans cookie, donc sans bandeau de consentement
 import Analytics from '@vercel/analytics/astro';
@@ -10,12 +12,15 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  /** Direction « papier et tirages » (accueil) : grain, en-tête fixe, pied de page dévoilé. */
+  papier?: boolean;
 }
 
 const {
   title,
   description = 'KLIP KLAP — Production audiovisuelle : live multicam, drone DGAC, clips, corporate, réseaux sociaux.',
   ogImage = '/og-default.jpg',
+  papier = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -188,9 +193,9 @@ const website = {
     <slot name="head" />
     <Analytics />
   </head>
-  <body>
+  <body class:list={{ papier }}>
     <a href="#contenu" class="skip-link">Aller au contenu</a>
-    <script is:inline define:vars={{ logo: logoActif.fichier }}>
+    {!papier && <script is:inline define:vars={{ logo: logoActif.fichier }}>
       // Logo d'ouverture : une fois par visite. Ignoré si « réduire les animations » est actif,
       // et retiré quoi qu'il arrive si le logo tarde à charger.
       (function () {
@@ -223,7 +228,7 @@ const website = {
           setTimeout(finir, 1560);
         }).catch(function () { clearTimeout(secours); finir(); });
       })();
-    </script>
+    </script>}
     <script is:inline>
       // Vidéos Vimeo muettes. L'image d'attente reste visible tant que la lecture n'a pas réellement
       // commencé : ni écran noir, ni message d'erreur si Vimeo est bloqué ou indisponible.
@@ -254,11 +259,11 @@ const website = {
       })();
     </script>
 
-    <Header />
+    {papier ? <EntetePapier /> : <Header />}
     <main id="contenu" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    {papier ? <PiedPapier /> : <Footer />}
 
     <script is:inline>
       // Affiche : chaque ligne [data-ajuste] est réglée pour remplir exactement la largeur de son bloc.

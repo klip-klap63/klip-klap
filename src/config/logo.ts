@@ -25,6 +25,8 @@ export const logos = {
 };
 
 export const logoActif = logos.doreDoux;
+/** Le même logo sur une seule ligne, pour la grande ouverture de l'accueil. */
+export const logoLigne = { fichier: '/logo/dore-ligne/klipklap-face-dore-ligne.svg', largeur: 2753, hauteur: 412 };
 
 /** Relief en escalier de 1px : mêmes bandes et même angle (bas gauche) que le logo. */
 export function relief(epaisseurBande: number): string {
