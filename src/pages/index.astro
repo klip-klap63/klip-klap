@@ -333,7 +333,9 @@ const faqSchema = {
     .bas { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 15px; }
     .apropos, .faq { grid-template-columns: minmax(0, 1fr); }
     .portrait { margin-bottom: 40px; }
-    .portrait .tirage, .faq-titre, .faq-titre .tirage { position: static; }
+    .portrait .tirage, .faq-titre { position: static; }
+    .faq-titre .tirage { display: none; }
+    .faq-titre p { margin-top: 12px; }
     .prestations li a { padding: .16em 0; }
     .prestations .tirage { width: 25vw; }
     .prestations .tirage:has(.haut) { width: 17vw; }
