@@ -1,0 +1,123 @@
+---
+// Ouverture du site, une fois par visite : des tirages tombent sur la table, le logo se pose dessus,
+// puis va se ranger en haut à gauche pendant que la page se découvre.
+// Clic, touche ou défilement : on passe. Rien si « réduire les animations » est actif.
+// Pour la revoir : ajouter ?intro à l'adresse.
+import { logoActif } from '../config/logo';
+const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'bandage', 'enfer'];
+---
+
+<script is:inline define:vars={{ images, logo: logoActif.fichier }}>
+  (function () {
+    var html = document.documentElement;
+    try {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (sessionStorage.getItem('kk_intro') && !/[?&]intro\b/.test(location.search)) return;
+      sessionStorage.setItem('kk_intro', '1');
+    } catch (_) { return; }
+
+    var sortie = 'cubic-bezier(0.23, 1, 0.32, 1)', passage = 'cubic-bezier(0.77, 0, 0.175, 1)';
+    // Place de chaque tirage dans le tas : décalage en % de sa taille, angle
+    var tas = [[-34, -26, -9], [36, 20, 7], [30, -30, 11], [-38, 26, -6], [4, -36, 4], [-8, 34, -11], [42, -4, -5], [-2, 0, 3]];
+    var o = document.createElement('div');
+    o.id = 'intro';
+    o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = '<div class="fond"></div><div class="tas"></div><div class="voile"></div><div class="grand"></div>';
+    o.querySelector('.fond').appendChild(document.getElementById('attente').content.cloneNode(true));
+    var photos = images.map(function (nom, i) {
+      var d = document.createElement('div'), img = new Image();
+      d.className = 'tirage';
+      img.alt = ''; img.src = '/images/tirages/' + nom + '.webp';
+      d.appendChild(img);
+      d.place = 'translate(' + tas[i][0] + '%,' + tas[i][1] + '%) rotate(' + tas[i][2] + 'deg)';
+      o.children[1].appendChild(d);
+      return d;
+    });
+    html.classList.add('intro');
+    document.body.prepend(o);
+
+    var minuteries = [], partie = false, grand = o.children[3];
+    function dans(ms, f) { minuteries.push(setTimeout(f, ms)); }
+    function attendre(p, ms) { return Promise.race([p, new Promise(function (ok) { setTimeout(ok, ms); })]); }
+
+    function jouer() {
+      if (partie) return;
+      o.classList.add('prete');
+      // Les tirages tombent de plus en plus vite
+      var t = 100, ecart = 330;
+      photos.forEach(function (d, i) {
+        var cote = i % 2 ? 1 : -1;
+        d.animate([
+          { opacity: 0, transform: 'translate(' + cote * 70 + '%,90%) rotate(' + cote * 38 + 'deg) scale(1.5)' },
+          { opacity: 1, offset: 0.2 },
+          { opacity: 1, transform: d.place }
+        ], { duration: 620, delay: t, easing: sortie, fill: 'both' });
+        t += ecart; ecart = Math.max(90, ecart * 0.78);
+      });
+      // La face du logo, puis ses couches d'ombre une par une
+      dans(t + 180, function () {
+        o.children[2].animate([{ opacity: 0 }, { opacity: 0.62 }], { duration: 420, easing: 'ease', fill: 'both' });
+        grand.animate([{ opacity: 0, transform: 'scale(1.35) rotate(-3deg)' }, { opacity: 1, offset: 0.35 }, { opacity: 1, transform: 'none' }], { duration: 460, easing: sortie, fill: 'both' });
+        grand.querySelectorAll('path').forEach(function (p, i, tous) {
+          var rang = tous.length - 1 - i;
+          if (rang) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 260 + rang * 110, easing: 'ease', fill: 'both' });
+        });
+      });
+      dans(t + 180 + 1750, partir);
+    }
+
+    function partir() {
+      if (partie) return;
+      partie = true;
+      minuteries.forEach(clearTimeout);
+      ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { removeEventListener(e, partir); });
+      html.classList.add('intro-fin');
+      dispatchEvent(new Event('kk:intro'));
+      photos.forEach(function (d, i) {
+        var x = tas[i][0] || 1, y = tas[i][1] || 40, n = Math.hypot(x, y);
+        d.animate([{ transform: getComputedStyle(d).transform, opacity: getComputedStyle(d).opacity },
+          { transform: 'translate(' + (x / n * 110) + 'vmax,' + (y / n * 110) + 'vmax) rotate(' + tas[i][2] * 9 + 'deg)', opacity: 1 }],
+          { duration: 800, delay: (7 - i) * 22, easing: passage, fill: 'both' });
+      });
+      o.children[2].animate([{ opacity: 0 }], { duration: 260, easing: 'ease', fill: 'forwards' });
+      o.children[0].animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 850, delay: 120, easing: passage, fill: 'both' });
+      var cible = document.querySelector('.marque img'), svg = grand.querySelector('svg'), fin = 1100;
+      if (cible && svg && getComputedStyle(grand).opacity > 0.5) {
+        var a = grand.getBoundingClientRect(), b = cible.getBoundingClientRect();
+        grand.style.transformOrigin = '0 0';
+        grand.animate([{ transform: 'none', opacity: 1 },
+          { transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + b.width / a.width + ')', opacity: 1 }],
+          { duration: 900, delay: 60, easing: passage, fill: 'both' });
+      } else grand.animate([{ opacity: 0 }], { duration: 160, fill: 'forwards' });
+      setTimeout(function () { html.classList.remove('intro', 'intro-fin'); o.remove(); }, fin);
+    }
+
+    ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { addEventListener(e, partir, { passive: true }); });
+    var svg = fetch(logo).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) { grand.innerHTML = s; }).catch(function () {});
+    var pretes = photos.map(function (d) { return d.firstChild.decode().catch(function () {}); });
+    attendre(Promise.all(pretes.concat(svg)), 2500).then(jouer);
+  })();
+</script>
+
+<style is:global>
+  #intro { position: fixed; inset: 0; z-index: 80; overflow: hidden; display: grid; place-items: center; cursor: pointer; }
+  #intro > * { grid-area: 1 / 1; }
+  #intro .fond, #intro .voile { position: absolute; inset: 0; background: var(--relief5); }
+  #intro .voile { opacity: 0; }
+  #intro .attente { opacity: 0; transition: opacity 200ms ease 300ms; }
+  #intro:not(.prete) .attente { opacity: 1; }
+  @starting-style { #intro:not(.prete) .attente { opacity: 0; } }
+  #intro.prete .attente { transition-delay: 0ms; }
+  #intro .tas { position: relative; width: min(44vw, 74svh); aspect-ratio: 1.5; }
+  #intro .tas .tirage { position: absolute; inset: 0; opacity: 0; overflow: hidden; will-change: transform; }
+  #intro .tas img { width: 100%; height: 100%; object-fit: cover; }
+  #intro .grand { position: relative; width: min(58vw, 118svh); opacity: 0; will-change: transform; }
+  #intro .grand svg { display: block; width: 100%; height: auto; }
+  /* Pendant l'ouverture, les animations d'entrée de la page attendent leur tour */
+  .intro:not(.intro-fin) main, .intro:not(.intro-fin) main * { animation-play-state: paused !important; }
+  .intro .marque img { opacity: 0; }
+  @media (max-width: 800px) {
+    #intro .tas { width: 68vw; }
+    #intro .grand { width: 84vw; }
+  }
+</style>

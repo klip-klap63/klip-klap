@@ -155,7 +155,9 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
             { duration: 760, delay: delai + i * 75, easing: courbe, fill: 'backwards' });
         });
       }
-      distribuer(140);
+      // Après l'ouverture du site, si elle est en train de jouer
+      if (document.documentElement.classList.contains('intro')) addEventListener('kk:intro', () => distribuer(420), { once: true });
+      else distribuer(140);
 
       let occupe = false;
       document.getElementById('melanger')!.addEventListener('click', async () => {

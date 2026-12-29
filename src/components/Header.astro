@@ -56,7 +56,7 @@ const courant = (href: string): 'page' | undefined =>
   header.pose[data-fond='sombre'] { background: var(--relief5); }
   header.cache { transform: translateY(-105%); }
   .marque { justify-self: start; }
-  .marque img { width: 84px; height: auto; }
+  .marque img { display: block; width: 112px; height: auto; }
   nav ul { display: flex; gap: 26px; }
   nav a { display: block; padding: 10px 0; font-weight: 600; letter-spacing: -.03em; }
   nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--face); }
@@ -81,6 +81,7 @@ const courant = (href: string): 'page' | undefined =>
     header { grid-template-columns: 1fr auto; }
     nav, #entete .devis { display: none; }
     .ouvrir { display: block; }
+    .marque img { width: 98px; }
   }
   @media (min-width: 801px) { dialog[open] { display: none; } }
   @media (prefers-reduced-motion: reduce) {
