@@ -37,3 +37,6 @@ def logo(a,p,b,n,ext,creux=9):
 if __name__=='__main__':
     # bombé, puissance, resserrement haut/bas, silhouette (2 = ovale, grand = rectangle), rayon des angles
     s=ecrire(logo(.18,2.6,.05,4.0,28)[1]); open(SORTIE+'bombe.svg','w').write(s); print(s[40:64],s.count('<path'))
+    # Version légère (logo actif) : courbe réduite, lettres d'origine sans retouche des P
+    lettres=lire
+    s=ecrire(logo(.07,2.6,.02,6.5,28)[1]); open(SORTIE+'doux.svg','w').write(s)
