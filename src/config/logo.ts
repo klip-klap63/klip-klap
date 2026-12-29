@@ -2,7 +2,7 @@
 // Les couleurs sont celles du fichier SVG du logo, de la face vers le fond du relief.
 // Pour tester une autre version : copier ses fichiers dans public/logo/<nom>/,
 // ajouter une entrée ci-dessous (`arrondi` : rayon des blocs du site, en pixels, assorti au logo), puis changer `logoActif`. Les icônes d'onglet (public/favicon*,
-// apple-touch-icon, icon-512) et l'image de partage (og-default.jpg) sont des fichiers à remplacer à la main.
+// klipklap-k-*.png) et l'image de partage (og-default.jpg) sont des fichiers à remplacer à la main.
 
 const dore = {
   face: '#F5C800',

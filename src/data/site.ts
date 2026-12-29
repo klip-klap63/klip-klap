@@ -63,8 +63,8 @@ export const references: { nom: string; logo?: string; l?: number; h?: number; p
   { nom: 'Idée Santé', logo: 'idee-sante', l: 316, h: 280, projet: 'idee-sante-retours-formation' },
   { nom: 'Université Clermont Auvergne', logo: 'uca', l: 381, h: 49, projet: 'onyx-festival-2026-aftermovie' },
   { nom: 'Domatisme', logo: 'domatisme', l: 579, h: 118, projet: 'domatisme-header-site' },
-  { nom: 'Riom Forme', projet: 'riom-forme-pub-verticale' },
-  { nom: 'SUC' },
+  { nom: 'Riom Forme', logo: 'riom-forme', l: 720, h: 76, projet: 'riom-forme-pub-verticale' },
+  { nom: 'Sferiel', logo: 'sferiel', l: 640, h: 174 },
 ];
 // Autres clients, en texte
 export const autresReferences: { nom: string; projet: string }[] = [

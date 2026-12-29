@@ -48,7 +48,7 @@ export const services = [
     numero: "05",
     titre: "Clips",
     description:
-      "On écoute le morceau, on parle de ce que vous avez en tête, et on cherche une idée qui tient avec votre budget. Je m'occupe de l'image, de la lumière et du montage. Parmi mes clips, il y a « Enfer » de Theyko, « Tino » de Malaka ou « Natural High » de Blue Katrice, et « Scarabées » de Stjepan en coréalisation. Ce ne sont que quelques exemples. Vous débutez ou vous préparez une sortie : envoyez-moi le titre, on en discute.",
+      "On écoute le morceau, on parle de ce que vous avez en tête, et on cherche une idée qui tient avec votre budget. Je m'occupe de l'image, de la lumière et du montage. Selon le projet, on peut ajouter des plans au drone. Le même tournage sert aussi à sortir des extraits verticaux, pour annoncer le morceau sur Instagram et TikTok avant la version complète sur YouTube. Vous recevez un premier montage entre 3 jours et 2 semaines après le tournage, puis deux séries de retouches sont comprises. Vous débutez ou vous préparez une sortie : envoyez-moi le titre, on en discute.",
     tags: ["Clip", "Musique", "Direction artistique", "Lumière"],
     vimeo_id: "1188799372",
     vimeo_embed: "https://player.vimeo.com/video/1188799372?background=1&autoplay=1&loop=1&muted=1&playlist=1188799372&dnt=1",
