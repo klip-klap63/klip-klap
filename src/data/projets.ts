@@ -32,6 +32,22 @@ export const projets = [
 
   // RÉSEAUX SOCIAUX
   {
+    slug: "aftermovie-halleatoires-4",
+    titre: "AFTERMOVIE HALLÉATOIRES #4",
+    description: "Aftermovie de la quatrième édition des Halléatoires. Une minute au format vertical : la foule sous les guirlandes, les rencontres et les réactions du public au micro.",
+    categorie: "reseaux-sociaux",
+    youtube_id: "n9zu-stqFrg",
+    thumbnail: "https://img.youtube.com/vi/n9zu-stqFrg/maxresdefault.jpg",
+  },
+  {
+    slug: "chatel-soupe-2026",
+    titre: "CHATEL SOUPE 2026",
+    description: "Retour en 45 secondes sur Châtel en Soupes 2026, à Châtel-Guyon. Costumes, sorcières et tablées filmés de jour comme de nuit, dans un format vertical fait pour les réseaux sociaux.",
+    categorie: "reseaux-sociaux",
+    youtube_id: "d07OS7xF9Cs",
+    thumbnail: "https://img.youtube.com/vi/d07OS7xF9Cs/maxresdefault.jpg",
+  },
+  {
     slug: "formation-hypnotherapeute-laetitia",
     titre: "FORMATION HYPNOTHÉRAPEUTE — LAETITIA",
     description: "Vidéo de présentation de la formation d'hypnothérapeute proposée par Laetitia. Tournage et montage dans un format pensé pour Instagram, Facebook et TikTok.",
@@ -65,6 +81,14 @@ export const projets = [
   },
 
   // CORPORATE
+  {
+    slug: "header-pouzzolane-du-velay",
+    titre: "HEADER POUZZOLANE DU VELAY",
+    description: "Vidéo d'en-tête pour Pouzzolane du Velay. Un homme au travail, ses gestes, la dégustation : des plans serrés, une lumière qui vient de la fenêtre et un format large de cinéma.",
+    categorie: "corporate",
+    youtube_id: "OUo8MHIVvHs",
+    thumbnail: "https://img.youtube.com/vi/OUo8MHIVvHs/maxres2.jpg",
+  },
   {
     slug: "making-of-yavanti-episode-7",
     titre: "MAKING-OF Y'AVANTI EPISODE 7",

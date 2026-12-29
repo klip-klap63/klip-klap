@@ -54,18 +54,23 @@ export function cadre(vimeoId: string): string {
   return `--image:${c.image};--lecteur:${c.lecteur}`;
 }
 
-// Clients et partenaires cités sur l'accueil. `projet` : page du projet réalisé, quand elle existe.
-export const references: { nom: string; projet?: string }[] = [
-  { nom: 'CPAM 63' },
-  { nom: 'Vulcania' },
-  { nom: 'SDIS 63' },
-  { nom: 'Université Clermont Auvergne', projet: 'onyx-festival-2026-aftermovie' },
-  { nom: 'SUC' },
-  { nom: 'Idée Santé', projet: 'idee-sante-retours-formation' },
+// Clients cités sur l'accueil. `logo` : fichier de /images/references, tous passés dans la même encre.
+// `projet` : page du projet réalisé, quand elle existe.
+export const references: { nom: string; logo?: string; l?: number; h?: number; projet?: string }[] = [
+  { nom: 'CPAM du Puy-de-Dôme — l’Assurance Maladie', logo: 'cpam', l: 640, h: 170 },
+  { nom: 'Vulcania', logo: 'vulcania', l: 570, h: 253 },
+  { nom: 'SDIS 63 — Sapeurs-pompiers du Puy-de-Dôme', logo: 'sdis-63', l: 640, h: 264 },
+  { nom: 'Idée Santé', logo: 'idee-sante', l: 316, h: 280, projet: 'idee-sante-retours-formation' },
+  { nom: 'Université Clermont Auvergne', logo: 'uca', l: 381, h: 49, projet: 'onyx-festival-2026-aftermovie' },
+  { nom: 'Domatisme', logo: 'domatisme', l: 579, h: 118, projet: 'domatisme-header-site' },
   { nom: 'Riom Forme', projet: 'riom-forme-pub-verticale' },
-  { nom: 'Domatisme', projet: 'domatisme-header-site' },
+  { nom: 'SUC' },
+];
+// Autres clients, en texte
+export const autresReferences: { nom: string; projet: string }[] = [
   { nom: 'FC Châtel', projet: 'fc-chatel-rc-riorges-feminin' },
   { nom: 'Team SR63', projet: 'rediffusion-live-team-sr63' },
   { nom: 'Maison François Lassère', projet: 'maison-francois-lassere-10-ans-au-coeur-de-charroux' },
   { nom: 'Résidence Plaisance', projet: 'residence-plaisance' },
+  { nom: 'Pouzzolane du Velay', projet: 'header-pouzzolane-du-velay' },
 ];

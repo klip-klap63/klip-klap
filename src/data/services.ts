@@ -8,7 +8,7 @@ export const services = [
     numero: "01",
     titre: "Diffusion en direct & Multi-caméra",
     description:
-      "Dispositifs multicam complets, adaptés aux concerts, festivals, événements sportifs, corporate et institutionnels en Auvergne et sur Clermont-Ferrand. Diffusion en direct sur YouTube, Twitch, Facebook, Instagram, TikTok, Zoom, Teams. Livraison rapide des replays.",
+      "Un match, un concert, une conférence : je filme avec plusieurs caméras, jusqu'à huit, et je choisis les plans en direct depuis la régie. Vos spectateurs suivent sur YouTube, Twitch, Facebook, Instagram, TikTok, Zoom ou Teams. Avant le jour J, on voit ensemble le lieu, les horaires et la connexion internet, parce que c'est souvent là que tout se joue. Le replay est livré sous 48 heures. J'ai par exemple filmé FC Châtel – RC Riorges, diffusé en direct sur YouTube.",
     tags: ["Concerts", "Festivals", "Corporate", "Institutionnel", "Replay"],
     vimeo_id: "1188799456",
     vimeo_embed: "https://player.vimeo.com/video/1188799456?background=1&autoplay=1&loop=1&muted=1&playlist=1188799456&dnt=1",
@@ -18,7 +18,7 @@ export const services = [
     numero: "02",
     titre: "Réseaux sociaux",
     description:
-      "Contenu vertical pour Instagram, TikTok, Facebook — pour artistes, commerces et événements à Clermont-Ferrand et dans le Puy-de-Dôme. Commerce, créations, musiques.",
+      "Des vidéos verticales, faites pour être regardées sur un téléphone. Je tourne pour des commerces, des artistes et des événements autour de Clermont-Ferrand, Riom et Châtel-Guyon. Pour Riom Forme, c'était une pub courte qui montre la salle en quelques secondes. Pour Les Halléatoires, un aftermovie à partager après la soirée. On part de ce que vous voulez montrer, je m'occupe du tournage et du montage.",
     tags: ["Instagram", "TikTok", "Facebook", "Vertical", "Short"],
     vimeo_id: "1188799527",
     vimeo_embed: "https://player.vimeo.com/video/1188799527?background=1&autoplay=1&loop=1&muted=1&playlist=1188799527&dnt=1",
@@ -28,7 +28,7 @@ export const services = [
     numero: "03",
     titre: "Drone",
     description:
-      "Télépilote diplômé DGAC — A1, A2, A3, CATS, STS-01 & STS-02. Prises de vue aériennes sécurisées sur Clermont-Ferrand, le Puy-de-Dôme et toute l'Auvergne, conformes à la réglementation européenne. Événementiels, corporate, institutionnels.",
+      "Je suis télépilote diplômé DGAC (A1, A2, A3, CATS, STS-01 et STS-02). Je vole à Clermont-Ferrand, dans le Puy-de-Dôme et dans toute l'Auvergne. Avant chaque vol, je vérifie si le lieu est autorisé et je fais les déclarations nécessaires : vous n'avez rien à gérer. Le drone sert à montrer un site, un bâtiment ou l'ampleur d'un événement. Il peut faire l'objet d'un tournage à part ou compléter un film. Si la météo ou la réglementation bloque, je vous le dis avant.",
     tags: ["DGAC", "A1/A2/A3", "STS-01", "STS-02", "Aérien"],
     vimeo_id: "1188799370",
     vimeo_embed: "https://player.vimeo.com/video/1188799370?background=1&autoplay=1&loop=1&muted=1&playlist=1188799370&dnt=1",
@@ -38,7 +38,7 @@ export const services = [
     numero: "04",
     titre: "Film corporate",
     description:
-      "Films d'entreprise à style cinématographique pour sociétés en Auvergne et à Clermont-Ferrand. Réalisation, cadrage, montage, colorimétrie. Créé avec le client, à son image.",
+      "Présenter une entreprise, fêter un anniversaire, donner la parole à une équipe ou à des clients. On commence par discuter : à qui s'adresse le film, et où sera-t-il vu ? Ensuite je tourne, je monte et j'étalonne. J'ai travaillé comme ça pour les 10 ans de la Maison François Lassère à Charroux, et pour les pergolas de Domatisme. Vous recevez un premier montage, puis deux séries de retouches sont comprises.",
     tags: ["Corporate", "Institutionnel", "Cinématographique", "Montage"],
     vimeo_id: "1188799371",
     vimeo_embed: "https://player.vimeo.com/video/1188799371?background=1&autoplay=1&loop=1&muted=1&playlist=1188799371&dnt=1",
@@ -48,7 +48,7 @@ export const services = [
     numero: "05",
     titre: "Clips",
     description:
-      "Clips musicaux et projets visuels pour artistes à Clermont-Ferrand et en Auvergne. Direction artistique sur mesure. Travail de lumière, cadrage, rythme, montage au service de l'identité du projet.",
+      "On écoute le morceau, on parle de ce que vous avez en tête, et on cherche une idée qui tient avec votre budget. Je m'occupe de l'image, de la lumière et du montage. Parmi mes clips, il y a « Enfer » de Theyko, « Tino » de Malaka ou « Natural High » de Blue Katrice, et « Scarabées » de Stjepan en coréalisation. Ce ne sont que quelques exemples. Vous débutez ou vous préparez une sortie : envoyez-moi le titre, on en discute.",
     tags: ["Clip", "Musique", "Direction artistique", "Lumière"],
     vimeo_id: "1188799372",
     vimeo_embed: "https://player.vimeo.com/video/1188799372?background=1&autoplay=1&loop=1&muted=1&playlist=1188799372&dnt=1",
