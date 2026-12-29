@@ -66,11 +66,3 @@ export const references: { nom: string; logo?: string; l?: number; h?: number; p
   { nom: 'Riom Forme', logo: 'riom-forme', l: 720, h: 76, projet: 'riom-forme-pub-verticale' },
   { nom: 'Sferiel', logo: 'sferiel', l: 640, h: 174 },
 ];
-// Autres clients, en texte
-export const autresReferences: { nom: string; projet: string }[] = [
-  { nom: 'FC Châtel', projet: 'fc-chatel-rc-riorges-feminin' },
-  { nom: 'Team SR63', projet: 'rediffusion-live-team-sr63' },
-  { nom: 'Maison François Lassère', projet: 'maison-francois-lassere-10-ans-au-coeur-de-charroux' },
-  { nom: 'Résidence Plaisance', projet: 'residence-plaisance' },
-  { nom: 'Pouzzolane du Velay', projet: 'header-pouzzolane-du-velay' },
-];
