@@ -106,15 +106,20 @@ main:focus { outline: none; }
   opacity: 0; transition: opacity 300ms ease;
 }
 .film iframe.joue { opacity: 1; }
-/* Chargement : l'image s'assombrit à peine et le petit K empile ses couches d'ombre en boucle */
-.film > img { transition: filter 500ms ease; }
-.film.charge > img { filter: brightness(.82) saturate(.8); }
-.attente { position: absolute; left: 50%; top: 50%; z-index: 1; width: clamp(38px, 11cqmin, 58px); translate: -50% -50%; opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
-.film.charge .attente { opacity: 1; transition-delay: 250ms; }
+/* Chargement : l'image s'efface presque entièrement sur un fond sombre, et le petit K se construit
+   couche après couche, puis se replie, en boucle. Elle revient si Vimeo ne répond pas. */
+.film > img { transition: opacity 350ms ease; }
+.film.charge { background: var(--relief5); }
+.film.charge > img { opacity: .1; }
+.attente { position: absolute; left: 50%; top: 50%; z-index: 1; width: clamp(64px, 20cqmin, 112px); translate: -50% -50%; opacity: 0; transition: opacity 250ms ease; pointer-events: none; }
+.film.charge .attente { opacity: 1; }
 .attente svg { width: 100%; height: auto; overflow: visible; }
-.attente path { animation: empile 1.5s var(--ease-out) infinite; animation-delay: calc(var(--rang) * 130ms); }
-@keyframes empile { 0% { opacity: 0; } 22%, 70% { opacity: 1; } 92%, 100% { opacity: 0; } }
+/* Les couches d'ombre s'allument l'une après l'autre puis s'éteignent, et le K entier respire avec elles */
+.attente svg { animation: respire 1.4s ease-in-out infinite; }
+.attente path { animation: empile 1.4s ease-in-out infinite; animation-delay: calc(var(--rang) * 110ms); }
 .attente path[style*='--rang:0'] { animation: none; }
+@keyframes empile { 0%, 6% { opacity: 0; } 24%, 58% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes respire { 0%, 100% { transform: scale(.86); } 50% { transform: none; } }
 
 /* Flipbook : images de la vidéo posées par-dessus la miniature */
 .tirage .vue { position: absolute; inset: 0; opacity: 0; }
