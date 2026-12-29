@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Appel from '../components/Appel.astro';
-import { logoActif, logoLigne } from '../config/logo';
+import { logoLigne } from '../config/logo';
 import { heroVideo, services } from '../data/services';
 import { projets, categories } from '../data/projets';
 import { faq } from '../data/faq';
@@ -17,7 +17,6 @@ function enCouches(fichier: string) {
     .replace(/<path /g, () => `<path style="--rang:${5 - couche++}" `);
 }
 const logoLarge = enCouches(logoLigne.fichier);
-const logoMobile = enCouches(logoActif.fichier);
 
 // Deuxième tirage de chaque prestation (le premier est l'image de sa vidéo)
 const tirages: Record<string, string> = { 'live-multicam': 'raw-live', 'reseaux-sociaux': 'halle', drone: 'toits', corporate: 'escalier', clips: 'scene' };
@@ -52,7 +51,6 @@ const faqSchema = {
   <section class="ouverture" data-ton="clair">
     <div class="scene">
       <div class="logo large" set:html={logoLarge} />
-      <div class="logo mobile" set:html={logoMobile} />
       <div class="tirage t1" data-flotte="26"><img src="/images/tirages/foule.webp" alt="" width="800" height="450" /></div>
       <div class="tirage t0" data-flotte="12">
         <div class="film" data-film={heroVideo.vimeo_embed} style={cadre(heroVideo.vimeo_id)}>
@@ -228,7 +226,6 @@ const faqSchema = {
   .ouverture { display: flex; flex-direction: column; min-height: 100svh; padding: 84px var(--marge) 24px; overflow: clip; }
   .scene { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .logo { width: min(80vw, 150svh); }
-  .mobile { display: none; }
   .logo :global(svg) { width: 100%; height: auto; overflow: visible; }
   .t0 { width: min(60vw, 99svh); aspect-ratio: 1.78; margin-top: calc(min(80vw, 150svh) * -.026); rotate: .8deg; z-index: 2; }
   .t1, .t2 { position: absolute; aspect-ratio: 1.5; }
@@ -320,13 +317,15 @@ const faqSchema = {
     .lieu a:hover { text-decoration: underline; text-underline-offset: 4px; }
   }
   @media (max-width: 800px) {
-    .ouverture { padding-top: 78px; }
-    .large { display: none; }
-    .mobile { display: block; width: min(94%, 52svh); }
-    .t0 { width: 100%; aspect-ratio: 1.3; margin-top: -26px; }
-    .t1 { width: 34%; left: -2%; top: auto; bottom: 3%; z-index: 3; }
-    .t2 { width: 36%; right: -2%; top: auto; bottom: 0; }
-    .bas { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .ouverture { padding: 68px var(--marge) 18px; }
+    .scene { --w: min(30vw, 19svh); }
+    .logo { width: min(94%, 62svh); }
+    .t0 { width: min(94%, 62svh); aspect-ratio: 1.36; margin-top: -1.8vw; }
+    /* Posées à cheval sur les deux coins bas de la vidéo */
+    .t1, .t2 { position: relative; inset: auto; width: var(--w); }
+    .t1 { order: 1; align-self: flex-start; margin-top: calc(var(--w) * -.34); }
+    .t2 { order: 2; align-self: flex-end; margin-top: calc(var(--w) * -.58); }
+    .bas { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 15px; }
     .apropos, .faq { grid-template-columns: minmax(0, 1fr); }
     .portrait { margin-bottom: 40px; }
     .portrait .tirage, .faq-titre, .faq-titre .tirage { position: static; }
@@ -335,7 +334,7 @@ const faqSchema = {
     .prestations .tirage:has(.haut) { width: 17vw; }
     .prestations .g { right: auto; left: calc(50% - 47vw); translate: 0 -108%; }
     .prestations .d { left: auto; right: calc(50% - 47vw); translate: 0 14%; }
-    .projets h2 { font-size: 27vw; }
+    .projets h2 { font-size: 22vw; }
     details p { padding-right: 0; }
   }
 </style>

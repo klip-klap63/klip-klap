@@ -1,7 +1,7 @@
 ---
-// Ouverture du site, une fois par visite : des tirages tombent sur la table, le logo se pose dessus,
+// Ouverture du site, une fois par visite (30 minutes, même si l'onglet reste ouvert) : des tirages tombent sur la table, le logo se pose dessus,
 // puis va se ranger en haut à gauche pendant que la page se découvre.
-// Clic, touche ou défilement : on passe. Rien si « réduire les animations » est actif.
+// Clic, touche ou molette : on passe. Avec « réduire les animations » : le logo seul, sans mouvement, plus court.
 // Pour la revoir : ajouter ?intro à l'adresse.
 import { logoActif } from '../config/logo';
 const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'bandage', 'enfer'];
@@ -9,11 +9,11 @@ const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'ban
 
 <script is:inline define:vars={{ images, logo: logoActif.fichier }}>
   (function () {
-    var html = document.documentElement;
+    var html = document.documentElement, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (sessionStorage.getItem('kk_intro') && !/[?&]intro\b/.test(location.search)) return;
-      sessionStorage.setItem('kk_intro', '1');
+      var vue = Number(sessionStorage.getItem('kk_intro'));
+      sessionStorage.setItem('kk_intro', String(Date.now()));
+      if (Date.now() - vue < 18e5 && !/[?&]intro\b/.test(location.search)) return;
     } catch (_) { return; }
 
     var sortie = 'cubic-bezier(0.23, 1, 0.32, 1)', passage = 'cubic-bezier(0.77, 0, 0.175, 1)';
@@ -24,7 +24,7 @@ const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'ban
     o.setAttribute('aria-hidden', 'true');
     o.innerHTML = '<div class="fond"></div><div class="tas"></div><div class="voile"></div><div class="grand"></div>';
     o.querySelector('.fond').appendChild(document.getElementById('attente').content.cloneNode(true));
-    var photos = images.map(function (nom, i) {
+    var photos = (calme ? [] : images).map(function (nom, i) {
       var d = document.createElement('div'), img = new Image();
       d.className = 'tirage';
       img.alt = ''; img.src = '/images/tirages/' + nom + '.webp';
@@ -36,7 +36,7 @@ const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'ban
     html.classList.add('intro');
     document.body.prepend(o);
 
-    var minuteries = [], partie = false, grand = o.children[3];
+    var debut = Date.now(), minuteries = [], partie = false, grand = o.children[3];
     function dans(ms, f) { minuteries.push(setTimeout(f, ms)); }
     function attendre(p, ms) { return Promise.race([p, new Promise(function (ok) { setTimeout(ok, ms); })]); }
 
@@ -54,25 +54,32 @@ const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'ban
         ], { duration: 620, delay: t, easing: sortie, fill: 'both' });
         t += ecart; ecart = Math.max(90, ecart * 0.78);
       });
+      if (calme) t = 0;
       // La face du logo, puis ses couches d'ombre une par une
       dans(t + 180, function () {
         o.children[2].animate([{ opacity: 0 }, { opacity: 0.62 }], { duration: 420, easing: 'ease', fill: 'both' });
-        grand.animate([{ opacity: 0, transform: 'scale(1.35) rotate(-3deg)' }, { opacity: 1, offset: 0.35 }, { opacity: 1, transform: 'none' }], { duration: 460, easing: sortie, fill: 'both' });
+        grand.animate(calme ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(1.35) rotate(-3deg)' }, { opacity: 1, offset: 0.35 }, { opacity: 1, transform: 'none' }], { duration: 460, easing: sortie, fill: 'both' });
         grand.querySelectorAll('path').forEach(function (p, i, tous) {
           var rang = tous.length - 1 - i;
           if (rang) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 260 + rang * 110, easing: 'ease', fill: 'both' });
         });
       });
-      dans(t + 180 + 1750, partir);
+      dans(t + 180 + (calme ? 1400 : 1750), partir);
     }
 
+    function passer() { if (Date.now() - debut > 700) partir(); }
     function partir() {
       if (partie) return;
       partie = true;
       minuteries.forEach(clearTimeout);
-      ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { removeEventListener(e, partir); });
+      ['click', 'keydown', 'wheel'].forEach(function (e) { removeEventListener(e, passer); });
       html.classList.add('intro-fin');
       dispatchEvent(new Event('kk:intro'));
+      if (calme) {
+        o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease', fill: 'both' });
+        setTimeout(function () { html.classList.remove('intro', 'intro-fin'); o.remove(); }, 360);
+        return;
+      }
       photos.forEach(function (d, i) {
         var x = tas[i][0] || 1, y = tas[i][1] || 40, n = Math.hypot(x, y);
         d.animate([{ transform: getComputedStyle(d).transform, opacity: getComputedStyle(d).opacity },
@@ -92,7 +99,8 @@ const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'ban
       setTimeout(function () { html.classList.remove('intro', 'intro-fin'); o.remove(); }, fin);
     }
 
-    ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { addEventListener(e, partir, { passive: true }); });
+    // Un toucher bref passe l'ouverture ; un doigt qui glisse, non
+    ['click', 'keydown', 'wheel'].forEach(function (e) { addEventListener(e, passer, { passive: true }); });
     var svg = fetch(logo).then(function (r) { return r.ok ? r.text() : ''; }).then(function (s) { grand.innerHTML = s; }).catch(function () {});
     var pretes = photos.map(function (d) { return d.firstChild.decode().catch(function () {}); });
     attendre(Promise.all(pretes.concat(svg)), 2500).then(jouer);
@@ -100,7 +108,10 @@ const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'ban
 </script>
 
 <style is:global>
-  #intro { position: fixed; inset: 0; z-index: 80; overflow: hidden; display: grid; place-items: center; cursor: pointer; }
+  /* Déborde sous la barre d'adresse de Safari ; le contenu reste centré dans la partie visible */
+  #intro { position: fixed; inset: 0 0 -160px; z-index: 80; overflow: hidden; display: grid; grid-template-rows: calc(100% - 160px); place-items: center; cursor: pointer; touch-action: none; }
+  .intro:not(.intro-fin) body { background: var(--relief5); }
+  .intro:not(.intro-fin) :is(main, .pied-cadre, body > footer) { visibility: hidden; }
   #intro > * { grid-area: 1 / 1; }
   #intro .fond, #intro .voile { position: absolute; inset: 0; background: var(--relief5); }
   #intro .voile { opacity: 0; }
@@ -118,6 +129,6 @@ const images = ['foule', 'escalier', 'scene', 'toits', 'raw-live', 'halle', 'ban
   .intro .marque img { opacity: 0; }
   @media (max-width: 800px) {
     #intro .tas { width: 68vw; }
-    #intro .grand { width: 84vw; }
+    #intro .grand { width: 76vw; }
   }
 </style>

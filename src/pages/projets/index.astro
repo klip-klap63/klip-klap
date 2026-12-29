@@ -11,7 +11,7 @@ const places = [
   [4, 15, 17, -8], [80, 13, 16, 9], [7, 60, 19, 6], [74, 60, 21, -6], [42, 75, 13.5, 3],
   [27, 9, 14, 5], [56, 11, 15, -4], [62, 72, 9, 11],
 ];
-const places2 = [[2, 13, 40, -8], [56, 15, 40, 7], [3, 62, 43, 6], [55, 60, 41, -6], [29, 76, 40, 2]];
+const places2 = [[5, 15, 32, -8], [61, 14, 33, 7], [5, 65, 34, 6], [60, 63, 33, -6], [34, 76, 29, 2]];
 const surTable = ['ratz-attak-2026-aftermovie', 'theyko-enfer', 'residence-plaisance', 'malaka-tino', 'stjepan-scarabe', 'raw-real-6-cleon', 'blue-katrice-natural-high', 'halleatoires-2-aftermovie']
   .map((slug) => projets.find((p) => p.slug === slug)!);
 const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, v: vertical(categorie) }));
@@ -277,7 +277,7 @@ const jeu = projets.map(({ slug, thumbnail, categorie }) => ({ slug, thumbnail, 
     .place .tirage { cursor: pointer; }
   }
   @media (max-width: 800px) {
-    .table h1 { font-size: 27vw; }
+    .table h1 { font-size: 22vw; }
     .place { left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: calc(var(--ml) * 1vw); }
     .large { display: none; }
     #melanger { bottom: 20px; }
